@@ -1,0 +1,6 @@
+scheme,oos_r2_trade,oos_r2_cancel,oos_r2_submit,oos_r2_combined
+exp_decay_steep,0.113126,0.001197,0.017088,0.35162
+inverse_level_squared,0.113126,0.001386,0.014723,0.344082
+exponential_decay,0.113126,0.002086,0.017907,0.334779
+power_law_decay,0.113126,0.002449,0.017065,0.303679
+pls_weighting,0.113126,0.00771,0.046564,0.17801

@@ -1,0 +1,11 @@
+scheme,return_type,oos_r2_combined
+equal_weight,contemp,-0.11090553686832472
+pca_integrated,contemp,-0.1029433099722723
+power_law_decay,contemp,-0.11253937830284388
+exponential_decay,contemp,-0.11622475211356886
+volume_proportional,contemp,-0.10596008618899955
+queue_proportional,contemp,-0.10807321079142107
+pls_weighting,contemp,-0.1123493442911212
+elastic_net,contemp,-0.11090553686832538
+ridge_weighting,contemp,-0.12501150004915162
+lasso_weighting,contemp,-0.11090553686832472

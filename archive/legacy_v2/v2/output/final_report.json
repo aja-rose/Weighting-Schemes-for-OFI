@@ -1,0 +1,94 @@
+{
+  "timestamp": "2026-05-23T21:12:42.797329",
+  "iterations": 3,
+  "schemes_tested": [
+    "equal",
+    "inverse_level",
+    "exponential_decay",
+    "volume_proportional",
+    "queue_proportional",
+    "learned",
+    "pca_integrated",
+    "inverse_level_squared",
+    "liquidity_conditional",
+    "ensemble_inverse_level_exponential_dec",
+    "ensemble_ensemble_invers_inverse_level_s"
+  ],
+  "final_rankings": {
+    "r_1": [
+      {
+        "name": "liquidity_conditional",
+        "oos_r_squared": 0.42718,
+        "is_r_squared": 0.439733,
+        "beta": 0.150731
+      },
+      {
+        "name": "ensemble_ensemble_invers_inverse_level_s",
+        "oos_r_squared": 0.42718,
+        "is_r_squared": 0.439733,
+        "beta": 0.150731
+      }
+    ],
+    "r_5": [
+      {
+        "name": "liquidity_conditional",
+        "oos_r_squared": 0.406465,
+        "is_r_squared": 0.447182,
+        "beta": 0.156779
+      },
+      {
+        "name": "ensemble_ensemble_invers_inverse_level_s",
+        "oos_r_squared": 0.406465,
+        "is_r_squared": 0.447182,
+        "beta": 0.156779
+      }
+    ],
+    "r_10": [
+      {
+        "name": "liquidity_conditional",
+        "oos_r_squared": 0.419092,
+        "is_r_squared": 0.41905,
+        "beta": 0.156283
+      },
+      {
+        "name": "ensemble_ensemble_invers_inverse_level_s",
+        "oos_r_squared": 0.419092,
+        "is_r_squared": 0.41905,
+        "beta": 0.156283
+      }
+    ]
+  },
+  "convergence_history": [
+    {
+      "iteration": 0,
+      "winner_r1": "inverse_level",
+      "winner_r2": 0.911402
+    },
+    {
+      "iteration": 1,
+      "winner_r1": "ensemble_inverse_level_exponential_dec",
+      "winner_r2": 0.908565
+    },
+    {
+      "iteration": 2,
+      "winner_r1": "liquidity_conditional",
+      "winner_r2": 0.42718
+    }
+  ],
+  "strata_patterns": [
+    {
+      "scheme": "liquidity_conditional",
+      "pattern": "liquidity_dependent",
+      "best_quartile": 1,
+      "worst_quartile": 2,
+      "r2_spread": 0.201
+    },
+    {
+      "scheme": "ensemble_ensemble_invers_inverse_level_s",
+      "pattern": "liquidity_dependent",
+      "best_quartile": 1,
+      "worst_quartile": 2,
+      "r2_spread": 0.201
+    }
+  ]
+}

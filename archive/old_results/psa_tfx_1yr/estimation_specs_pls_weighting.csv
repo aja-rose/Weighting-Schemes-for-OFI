@@ -1,0 +1,5 @@
+spec,scheme,ticker_or_group,oos_r2_combined
+pooled,pls_weighting,all,0.08012506987316415
+by_liquidity_group,pls_weighting,Q1,0.08012506987316415
+hierarchical,pls_weighting_hierarchical_s0.2,PSA,0.1671422900642895
+hierarchical,pls_weighting_hierarchical_s0.8,TFX,0.08633313053892844

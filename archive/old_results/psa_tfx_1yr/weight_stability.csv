@@ -1,0 +1,4 @@
+mean_cosine_sim,std_cosine_sim,mean_l2,n_windows,scheme
+1.0000000000000002,0.0,0.0,9,equal_weight
+1.0,0.0,0.0,9,pls_weighting
+1.0,0.0,0.0,9,elastic_net

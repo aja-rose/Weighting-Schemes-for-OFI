@@ -1,0 +1,13 @@
+{
+  "tickers": [
+    "PSA",
+    "TFX"
+  ],
+  "buckets": [
+    "5min",
+    "30min",
+    "1d"
+  ],
+  "standardization": "training-only mean/std by ticker, bucket size, signal type, and level",
+  "aggregation": "standardize each intraday bucket, then sum to stock-day"
+}

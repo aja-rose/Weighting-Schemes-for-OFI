@@ -1,0 +1,501 @@
+{
+  "created_utc": "2026-06-12T11:55:08.208334+00:00",
+  "frozen_utc": "2026-06-12T11:55:06.909961+00:00",
+  "seed": 20260612,
+  "data_dirs": {
+    "PSA": "/Users/ajarose/OFI_weighting_schemes/LOBSTER_Sample/_data_dwn_32_321__PSA_2016-01-01_2016-12-31_10",
+    "TFX": "/Users/ajarose/OFI_weighting_schemes/LOBSTER_Sample/_data_dwn_32_321__TFX_2016-01-01_2016-12-31_10"
+  },
+  "split_dates": {
+    "5min": {
+      "test": {
+        "start": "2016-10-19",
+        "end": "2016-12-29",
+        "stock_days": 100
+      },
+      "train": {
+        "start": "2016-01-04",
+        "end": "2016-08-08",
+        "stock_days": 302
+      },
+      "val": {
+        "start": "2016-08-09",
+        "end": "2016-10-18",
+        "stock_days": 100
+      }
+    },
+    "30min": {
+      "test": {
+        "start": "2016-10-19",
+        "end": "2016-12-29",
+        "stock_days": 100
+      },
+      "train": {
+        "start": "2016-01-04",
+        "end": "2016-08-08",
+        "stock_days": 302
+      },
+      "val": {
+        "start": "2016-08-09",
+        "end": "2016-10-18",
+        "stock_days": 100
+      }
+    },
+    "1d": {
+      "test": {
+        "start": "2016-10-19",
+        "end": "2016-12-29",
+        "stock_days": 100
+      },
+      "train": {
+        "start": "2016-01-04",
+        "end": "2016-08-08",
+        "stock_days": 302
+      },
+      "val": {
+        "start": "2016-08-09",
+        "end": "2016-10-18",
+        "stock_days": 100
+      }
+    }
+  },
+  "targets": [
+    "clop",
+    "tm_opcl",
+    "clcl"
+  ],
+  "bucket_sizes": [
+    "5min",
+    "30min",
+    "1d"
+  ],
+  "candidate_budgets": {
+    "standard": 5,
+    "agent": 10,
+    "grid": 10,
+    "random": 10
+  },
+  "cost_grid": {
+    "spread_multipliers": [
+      0.0,
+      0.5,
+      1.0,
+      1.5
+    ],
+    "fees": [
+      0.0,
+      0.003,
+      0.006
+    ],
+    "slippages": [
+      0.0,
+      0.0025,
+      0.005,
+      0.01
+    ]
+  },
+  "thresholds": [
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "ridge|ridge|ridge",
+      "long_threshold": 0.0008076967757966937,
+      "short_threshold": -0.001117329625789216,
+      "validation_net_pnl": 4.027608114949985
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "ridge|ridge|exponential",
+      "long_threshold": 0.0011766906296951103,
+      "short_threshold": -0.0009613625987838431,
+      "validation_net_pnl": 22.530741004749935
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "pls|ridge|pca",
+      "long_threshold": 0.0011790241540977867,
+      "short_threshold": -0.0009809949342450088,
+      "validation_net_pnl": 22.530741004749935
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "random",
+      "triplet": "exponential|ridge|exponential",
+      "long_threshold": 0.0011766906296951105,
+      "short_threshold": -0.0009613625987838363,
+      "validation_net_pnl": 22.530741004749935
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "ridge|ridge|ridge",
+      "long_threshold": 0.006289919880942527,
+      "short_threshold": -9.405241336907206e-05,
+      "validation_net_pnl": 6.269508935949893
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "ridge|ridge|pls",
+      "long_threshold": 0.0034886712290286863,
+      "short_threshold": -0.00012080946168566489,
+      "validation_net_pnl": 32.46410404099997
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": 0.0034011660886847555,
+      "short_threshold": -0.0004246548975991097,
+      "validation_net_pnl": 39.68342513029994
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "ridge|ridge|exponential",
+      "long_threshold": 0.003934218579729829,
+      "short_threshold": -0.00045883741750989463,
+      "validation_net_pnl": 26.257447704949993
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "pca|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -9.907745553391358e-05,
+      "validation_net_pnl": 5.688598191200015
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "equal|pls|exponential",
+      "long_threshold": 0.0035418668922228024,
+      "short_threshold": -4.923788865992488e-06,
+      "validation_net_pnl": 10.190809544199997
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -8.206970282774838e-05,
+      "validation_net_pnl": 5.089371918749968
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "equal|equal|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -6.712980573487289e-06,
+      "validation_net_pnl": 5.658107105750021
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "pls|pls|pls",
+      "long_threshold": 0.004570849664744845,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.4098878176500209
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "pls|ridge|exponential",
+      "long_threshold": 0.0021710152738294167,
+      "short_threshold": -0.0010317135100092899,
+      "validation_net_pnl": 22.380100015699945
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "pls|ridge|pca",
+      "long_threshold": 0.0022306835089248352,
+      "short_threshold": -0.0005507024688074071,
+      "validation_net_pnl": 21.36957571249994
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "random",
+      "triplet": "pca|pca|exponential",
+      "long_threshold": 0.0018097957579275151,
+      "short_threshold": -0.0006484751768982414,
+      "validation_net_pnl": 19.990009557600008
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "ridge|ridge|ridge",
+      "long_threshold": 0.00550222523889048,
+      "short_threshold": -0.00022731923270524008,
+      "validation_net_pnl": 7.486557649499919
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "equal|equal|pls",
+      "long_threshold": 0.0028840787604513815,
+      "short_threshold": -0.0008941024250272341,
+      "validation_net_pnl": 21.69892968675004
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": 0.0030741136287662507,
+      "short_threshold": -0.0002548329294980859,
+      "validation_net_pnl": 34.89516530544993
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "ridge|ridge|equal",
+      "long_threshold": 0.0032458576569338246,
+      "short_threshold": -0.001040611541675041,
+      "validation_net_pnl": 29.698985341749975
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "equal|equal|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -5.343523254462625e-05,
+      "validation_net_pnl": 1.4099871926500054
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "equal|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -9.921568797176597e-06,
+      "validation_net_pnl": 8.484040035950022
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": 0.0034096102419716168,
+      "short_threshold": -0.0004994673277448614,
+      "validation_net_pnl": 5.582248349299994
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "ridge|pca|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -0.00014997046643413126,
+      "validation_net_pnl": 7.236802623349973
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "pls|pls|pls",
+      "long_threshold": 0.004557825549658115,
+      "short_threshold": -0.0015632950552036964,
+      "validation_net_pnl": 4.120479942849981
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "equal|ridge|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0004535417672274382,
+      "validation_net_pnl": 9.681646540199976
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "equal|ridge|exponential",
+      "long_threshold": 0.0031238386388248583,
+      "short_threshold": -0.000562421856077138,
+      "validation_net_pnl": 10.423150452599971
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "random",
+      "triplet": "pca|pca|exponential",
+      "long_threshold": 0.0018035945067563755,
+      "short_threshold": -1.5351308505205793e-05,
+      "validation_net_pnl": 19.823959609449922
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "pls|pls|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0008444317601776617,
+      "validation_net_pnl": 2.9591395519500012
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "pls|exponential|exponential",
+      "long_threshold": 0.006017510056229318,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 3.993764668799951
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": 0.00351875307184691,
+      "short_threshold": -0.00044021613019966615,
+      "validation_net_pnl": 19.67803749989992
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "ridge|pca|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0008334849686798281,
+      "validation_net_pnl": 0.6734116335000531
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "equal|equal|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0001332707552356481,
+      "validation_net_pnl": 5.631049014900018
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "equal|exponential|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0002874665247419837,
+      "validation_net_pnl": 3.0215761590499994
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "ridge|pca|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -0.000721943295172891,
+      "validation_net_pnl": 9.626983113349977
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "exponential|pca|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0007219432951728925,
+      "validation_net_pnl": 9.626983113349977
+    }
+  ],
+  "test_access": {
+    "5min": [
+      {
+        "timestamp_utc": "2026-06-12T11:55:06.909975+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "5min:clcl:agent:equal|pls|exponential",
+          "5min:clcl:grid:ridge|pca|pls",
+          "5min:clcl:random:equal|equal|pls",
+          "5min:clcl:standard:pca|pca|pca",
+          "5min:clop:agent:ridge|ridge|exponential",
+          "5min:clop:grid:pls|ridge|pca",
+          "5min:clop:random:exponential|ridge|exponential",
+          "5min:clop:standard:ridge|ridge|ridge",
+          "5min:tm_opcl:agent:ridge|ridge|pls",
+          "5min:tm_opcl:grid:ridge|pca|pls",
+          "5min:tm_opcl:random:ridge|ridge|exponential",
+          "5min:tm_opcl:standard:ridge|ridge|ridge"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-12T11:55:06.910282+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ],
+    "30min": [
+      {
+        "timestamp_utc": "2026-06-12T11:55:06.909980+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "30min:clcl:agent:equal|pls|exponential",
+          "30min:clcl:grid:ridge|pca|pls",
+          "30min:clcl:random:ridge|pca|equal",
+          "30min:clcl:standard:equal|equal|equal",
+          "30min:clop:agent:pls|ridge|exponential",
+          "30min:clop:grid:pls|ridge|pca",
+          "30min:clop:random:pca|pca|exponential",
+          "30min:clop:standard:pls|pls|pls",
+          "30min:tm_opcl:agent:equal|equal|pls",
+          "30min:tm_opcl:grid:ridge|pca|pls",
+          "30min:tm_opcl:random:ridge|ridge|equal",
+          "30min:tm_opcl:standard:ridge|ridge|ridge"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-12T11:55:07.330941+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ],
+    "1d": [
+      {
+        "timestamp_utc": "2026-06-12T11:55:06.909984+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "1d:clcl:agent:equal|exponential|pca",
+          "1d:clcl:grid:ridge|pca|pls",
+          "1d:clcl:random:exponential|pca|pls",
+          "1d:clcl:standard:equal|equal|equal",
+          "1d:clop:agent:equal|ridge|pls",
+          "1d:clop:grid:equal|ridge|exponential",
+          "1d:clop:random:pca|pca|exponential",
+          "1d:clop:standard:pls|pls|pls",
+          "1d:tm_opcl:agent:pls|exponential|exponential",
+          "1d:tm_opcl:grid:ridge|pca|pls",
+          "1d:tm_opcl:random:ridge|pca|equal",
+          "1d:tm_opcl:standard:pls|pls|pls"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-12T11:55:07.742704+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ]
+  },
+  "test_policy": "All candidates and asymmetric thresholds were selected on validation. Only frozen winners were evaluated once on test."
+}

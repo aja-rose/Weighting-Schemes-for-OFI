@@ -1,0 +1,606 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{navy}{HTML}{183B56}
+\definecolor{blue}{HTML}{2A7AB0}
+\definecolor{teal}{HTML}{168A83}
+\definecolor{orange}{HTML}{E58B2A}
+\definecolor{red}{HTML}{B5453C}
+\definecolor{light}{HTML}{F2F5F7}
+\definecolor{midgray}{HTML}{65727C}
+\definecolor{dark}{HTML}{1E252B}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamercolor{normal text}{fg=dark,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{date}{fg=white}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=dark,bg=light}
+\setbeamercolor{alertblock title}{fg=white,bg=orange}
+\setbeamercolor{alertblock body}{fg=dark,bg=orange!10}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{teal}\scriptsize$\bullet$}
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.1ex,rightskip=1em plus1fil]{date in head/foot}%
+      \color{midgray}\scriptsize \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}}%
+}
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.1ex,dp=1.1ex,leftskip=0.8em]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+}
+
+\newcommand{\metric}[3]{%
+  \begin{minipage}[t]{0.30\linewidth}
+    \centering
+    {\color{#3}\bfseries\LARGE #1}\par
+    \vspace{0.3em}
+    {\small #2}
+  \end{minipage}
+}
+\newcommand{\metricline}[3]{%
+  {\color{#3}\bfseries\Large #1}\quad
+  \begin{minipage}[c]{0.66\linewidth}\raggedright\small #2\end{minipage}\par
+}
+\newcommand{\source}[1]{\par\vspace{0.3em}{\tiny\color{midgray}#1}}
+
+\title{Alternative Weighting Schemes for OFI}
+\subtitle{A Preliminary Agentic Search and Locked-Test Evaluation}
+\author{AJ Rose}
+\institute{MATH 285J: Agentic AI for Autonomous Research in Quantitative Finance}
+\date{June 2026}
+
+\begin{document}
+
+{
+\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace{0.8cm}
+  {\color{teal}\rule{2.4cm}{0.12cm}}\par
+  \vspace{0.6cm}
+  {\usebeamerfont{title}\color{white}\fontsize{27}{31}\selectfont\bfseries
+   Alternative Weighting Schemes for OFI\par}
+  \vspace{0.25cm}
+  {\usebeamerfont{subtitle}\color{white}\fontsize{17}{21}\selectfont
+   A Preliminary Agentic Search and\\Locked-Test Evaluation\par}
+  \vspace{0.75cm}
+  {\color{white}\large AJ Rose}\par
+  \vspace{0.15cm}
+  {\color{white!75}\small MATH 285J $\mid$ Spring 2026}\par
+  \vfill
+  {\color{white!65}\small Preliminary evidence from PSA and TFX, 2016}
+\end{frame}
+}
+
+\begin{frame}{Motivation and Research Question}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{block}{The empirical problem}
+Order-flow imbalance (OFI) is predictive of short-horizon price changes, but a
+ten-level order book creates a practical aggregation problem:
+\small
+\[
+  \mathrm{OFI}_{j,t}^{(w)}
+  = \sum_{k=1}^{10} w_{j,k}z_{j,k,t},
+  \qquad j\in\{\text{trade, cancel, submit}\}.
+\]
+\normalsize
+\end{block}
+\vspace{0.3em}
+\textbf{Research question.} Which depth-weighting scheme best balances
+predictive performance, stability, interpretability, and implementation cost?
+
+\column{0.41\textwidth}
+\begin{alertblock}{Core hypotheses}
+\begin{itemize}
+  \item Signal types need different depth profiles.
+  \item Flexible weights may improve fit but overfit small samples.
+  \item An agentic search may find useful hybrid triplets beyond standard menus.
+\end{itemize}
+\end{alertblock}
+\vspace{0.3em}
+\textbf{Economic test:} does any statistical gain survive realistic trading
+costs on a locked test set?
+\end{columns}
+\end{frame}
+
+\begin{frame}{Literature and Contribution}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{What prior work establishes}
+\begin{itemize}
+  \item Top-of-book OFI explains contemporaneous price changes
+        (Cont, Kukanov, and Stoikov, 2014).
+  \item Deeper book levels add information, with diminishing marginal gains
+        (Xu, Gould, and Howison, 2019).
+  \item Multi-level OFI supports cross-impact and dimension-reduction methods
+        (Cont, Cucuringu, and Zhang, 2023).
+  \item Event-type decomposition separates trades, cancellations, and
+        submissions (Sitaru, Calinescu, and Cucuringu, 2023).
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Gap addressed}
+\begin{itemize}
+  \item A controlled degrees-of-freedom ladder for depth aggregation.
+  \item Separate weighting choice for each OFI signal type.
+  \item Agentic search benchmarked against standard, grid, and random search.
+  \item Chronological validation, frozen winners, locked testing, and net PnL.
+\end{itemize}
+\vspace{0.4em}
+\begin{block}{Contribution in this presentation}
+A reproducible preliminary test of the full research design, including
+informative failure modes rather than only the strongest cells.
+\end{block}
+\end{columns}
+\vspace{0.25em}
+\begin{beamercolorbox}[rounded=true,sep=0.5em]{block body}
+\scriptsize
+\textbf{References:}
+Cont, Kukanov \& Stoikov (2014), \emph{J. Financial Econometrics};
+Xu, Gould \& Howison (2019), \emph{Market Microstructure and Liquidity};
+Cont, Cucuringu \& Zhang (2023), multi-level OFI and cross-impact;
+Sitaru, Calinescu \& Cucuringu (2023), event-type OFI decomposition.
+\end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{Data and Forecast Targets}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{tabular}{@{}p{1.35cm}p{5.3cm}@{}}
+\toprule
+\textbf{Source} & LOBSTER messages and 10-level books \\
+\textbf{Assets} & PSA and TFX \\
+\textbf{Period} & January 4--December 29, 2016 \\
+\textbf{Features} & Trade, cancel, submit OFI at levels 1--10 \\
+\textbf{Buckets} & 5-minute, 30-minute, and daily \\
+\textbf{Split} & 302 train; 100 validation; 100 test stock-days \\
+\bottomrule
+\end{tabular}
+\vspace{0.7em}
+
+\textbf{Preprocessing}
+\begin{itemize}
+  \item Map each event to signal type, side, and book level.
+  \item Aggregate signed flow within each time bucket.
+  \item Standardize features using training information only.
+\end{itemize}
+
+\column{0.41\textwidth}
+\vspace{0.55em}
+\textbf{Next-day markouts}
+\begin{center}
+\resizebox{0.94\linewidth}{!}{%
+\begin{tikzpicture}[x=1.15cm,y=0.9cm,>=Latex]
+  \draw[->,thick,navy] (0,0) -- (3.7,0);
+  \foreach \x/\lab in {0/{Close$_t$},1.6/{Open$_{t+1}$},3.3/{Close$_{t+1}$}}
+    \draw[thick] (\x,0.12)--(\x,-0.12) node[below=4pt,align=center,font=\scriptsize]{\lab};
+  \draw[<->,teal,very thick] (0,0.65)--(1.6,0.65)
+    node[midway,above,font=\scriptsize]{CLOP};
+  \draw[<->,orange,very thick] (1.6,1.15)--(3.3,1.15)
+    node[midway,above,font=\scriptsize]{tm\_OPCL};
+  \draw[<->,blue,very thick] (0,1.75)--(3.3,1.75)
+    node[midway,above,font=\scriptsize]{CLCL};
+\end{tikzpicture}
+}
+\end{center}
+\begin{alertblock}{Important scope limitation}
+Both books contain ten levels, but trade OFI varies only at level 1 in this
+sample. Trade-depth weighting is therefore not identified.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Methodology: Separate Weights by Signal Type}
+\begin{center}
+\begin{tikzpicture}[scale=0.88,every node/.style={transform shape},
+  node distance=0.42cm and 0.48cm,
+  box/.style={draw=navy,rounded corners,fill=light,minimum height=0.75cm,
+              minimum width=2.2cm,align=center,font=\small},
+  sig/.style={draw=teal,rounded corners,fill=teal!10,minimum height=0.65cm,
+              minimum width=2.0cm,align=center,font=\small},
+  arr/.style={-{Latex[length=2mm]},thick,navy}
+]
+  \node[box] (raw) {10-level\\LOB events};
+  \node[box,right=of raw] (dec) {Decompose and\\standardize};
+  \node[sig,right=of dec,yshift=1.05cm] (tr) {Trade weights\\$w_{\rm tr}$};
+  \node[sig,right=of dec] (ca) {Cancel weights\\$w_{\rm ca}$};
+  \node[sig,right=of dec,yshift=-1.05cm] (su) {Submit weights\\$w_{\rm su}$};
+  \node[box,right=1.0cm of ca] (stage2) {Stage-2 OLS\\$\hat r=\alpha+\sum_j\beta_j
+  \mathrm{OFI}^{(w)}_j$};
+  \node[box,right=of stage2] (eval) {Validation ranking\\and net-PnL threshold};
+  \draw[arr] (raw)--(dec);
+  \draw[arr] (dec)--(tr);
+  \draw[arr] (dec)--(ca);
+  \draw[arr] (dec)--(su);
+  \draw[arr] (tr)--(stage2);
+  \draw[arr] (ca)--(stage2);
+  \draw[arr] (su)--(stage2);
+  \draw[arr] (stage2)--(eval);
+\end{tikzpicture}
+\end{center}
+\vspace{0.3em}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Primary statistical metric}
+\[
+R^2_{\mathrm{OOS}}
+=1-\frac{\sum_t(r_t-\hat r_t)^2}
+{\sum_t(r_t-\bar r_{\mathrm{train}})^2}.
+\]
+\column{0.48\textwidth}
+\textbf{Economic evaluation}
+\begin{itemize}
+  \item Chronological train/validation/locked-test split.
+  \item Validation-selected long/short thresholds.
+  \item Unit-share positions.
+  \item Spread, fee, and slippage deductions.
+  \item Freeze all choices before test access.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Weighting Mathematics I: Equal, Exponential, and PCA}
+\scriptsize
+For each event type \(j\), aggregate standardized depth features as
+\[
+s_{j,t}=\mathbf z_{j,t}^{\top}\mathbf w_j
+=\sum_{k=1}^{10}w_{j,k}z_{j,k,t}.
+\]
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{block}{Equal}
+\[
+w_k^{\rm EQ}=\frac1{10},
+\qquad
+s_t^{\rm EQ}=\frac1{10}\sum_{k=1}^{10}z_{k,t}.
+\]
+Zero tuning parameters; assumes information is uniform across depth.
+\end{block}
+
+\column{0.34\textwidth}
+\begin{block}{Exponential}
+\[
+w_k^{\rm EXP}(\lambda)
+=\frac{e^{-\lambda(k-1)}}
+{\sum_{\ell=1}^{10}e^{-\lambda(\ell-1)}}.
+\]
+Larger \(\lambda\) concentrates weight near the best quotes.
+\(\lambda\) minimizes temporal holdout MSE over eight candidate values.
+\end{block}
+
+\column{0.31\textwidth}
+\begin{block}{PCA}
+\[
+\widetilde{\mathbf w}^{\rm PCA}
+=\arg\max_{\|\mathbf w\|_2=1}
+\mathbf w^\top\widehat\Sigma_z\mathbf w,
+\]
+\[
+\mathbf w^{\rm PCA}
+=\widetilde{\mathbf w}^{\rm PCA}/
+\|\widetilde{\mathbf w}^{\rm PCA}\|_1.
+\]
+Unsupervised: selects the dominant variance direction across levels.
+\end{block}
+\end{columns}
+\vspace{0.2em}
+Equal/exponential weights are non-negative and sum to one; signed families are
+reported with \(\|\mathbf w\|_1=1\).
+\end{frame}
+
+\begin{frame}{Weighting Mathematics II: PLS, Ridge, and Selection}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{block}{One-component PLS}
+\[
+\mathbf w^\star
+=\arg\max_{\|\mathbf w\|_2=1}
+\operatorname{Cov}(\mathbf Z\mathbf w,\mathbf y)^2.
+\]
+\[
+\mathbf w^{\rm PLS}
+=\widetilde{\mathbf b}^{\rm PLS}/
+\|\widetilde{\mathbf b}^{\rm PLS}\|_1.
+\]
+Supervised reduction: selects depth combinations related to returns.
+\end{block}
+
+\column{0.34\textwidth}
+\begin{block}{Ridge}
+\[
+\widehat{\mathbf b}
+=\arg\min_{\mathbf b}
+\|\mathbf y-a\mathbf 1-\mathbf Z\mathbf b\|_2^2
++\alpha\|\mathbf b\|_2^2.
+\]
+\[
+\mathbf w^{\rm Ridge}
+=\widehat{\mathbf b}/\|\widehat{\mathbf b}\|_1.
+\]
+\(\alpha\) minimizes temporal holdout MSE and shrinks correlated coefficients.
+\end{block}
+
+\column{0.31\textwidth}
+\begin{block}{Second stage and search}
+\[
+\widehat r_t=\beta_0+
+\sum_{j\in\{\rm tr,ca,su\}}\beta_j s_{j,t}
++\gamma_{\mathrm{ticker}(t)}.
+\]
+Candidates lie in
+\[
+\{\mathrm{EQ,EXP,PCA,PLS,Ridge}\}^3.
+\]
+Rank on validation \(R^2_{\rm OOS}\), select PnL thresholds, then freeze before
+test access.
+\end{block}
+\end{columns}
+\vspace{0.2em}
+\textbf{Budgets:} standard \(=5\) homogeneous triplets; agent, grid, and random
+\(=10\) candidates each.
+\end{frame}
+
+\begin{frame}{Agentic AI Workflow}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.64\textwidth}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.30cm,
+  agent/.style={draw=navy,rounded corners,fill=light,minimum width=5.4cm,
+                minimum height=0.52cm,align=center,font=\scriptsize},
+  arr/.style={-{Latex[length=2mm]},thick,teal}
+]
+  \node[agent] (h) {\textbf{Hypothesis agent}: proposes economically motivated triplets};
+  \node[agent,below=of h] (v) {\textbf{Validator}: checks admissibility and interpretability};
+  \node[agent,below=of v] (d) {\textbf{Data/evaluation agents}: fit weights and score validation};
+  \node[agent,below=of d] (o) {\textbf{Orchestrator}: records ledger, updates proposals, freezes winner};
+  \draw[arr] (h)--(v);
+  \draw[arr] (v)--(d);
+  \draw[arr] (d)--(o);
+  \draw[arr] (o.east) -- ++(0.45,0) |- (h.east);
+\end{tikzpicture}
+\end{center}
+\vspace{0.35em}
+\begin{alertblock}{Reflection}
+The search and audit trail would have been substantially slower without
+agentic tooling. Human judgment identified the trade-depth failure.
+\end{alertblock}
+
+\column{0.32\textwidth}
+\textbf{AI accelerated}
+\begin{itemize}
+  \item Hypothesis generation.
+  \item Code scaffolding and debugging.
+  \item Experiment design.
+  \item Diagnostics and visualization.
+\end{itemize}
+\vspace{0.15em}
+\textbf{Humans remained essential}
+\begin{itemize}
+  \item Leakage controls.
+  \item Economic interpretation.
+  \item Data-validity checks.
+  \item Rejecting overclaimed results.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Main Statistical Result: Weak and Uneven Predictability}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/markout_target_comparison.png}
+
+\column{0.38\textwidth}
+\metricline{0.0452}{Best pooled test $R^2$: 1d/CLCL, grid and random}{teal}
+\vspace{0.55em}
+\metricline{24/315}{Positive validation $R^2$ cells}{orange}
+\vspace{0.55em}
+\metricline{18/36}{Positive pooled test $R^2$ winner cells}{blue}
+\vspace{0.45em}
+
+\begin{alertblock}{Interpretation}
+Positive test cells exist, but mostly negative validation performance does not
+support broad or stable predictability.
+\end{alertblock}
+\end{columns}
+\source{Bars show mean locked-test OOS $R^2$ across bucket sizes and search methods. CLCL is strongest on average; CLOP is negative.}
+\end{frame}
+
+\begin{frame}{Economic Result: Costs Reverse Most Gross Profits}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.62\textwidth}
+\centering
+\includegraphics[width=0.86\linewidth]{figures/gross_vs_net_pnl.png}
+
+\column{0.34\textwidth}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \textbf{Gross} & \textbf{Net} \\
+\midrule
+Agent & \$47.34 & \color{red}\$-62.55 \\
+Grid & \$94.70 & \color{red}\$-43.76 \\
+Random & \$140.71 & \color{teal}\$13.98 \\
+Standard & \$102.78 & \color{red}\$-7.80 \\
+\bottomrule
+\end{tabular}
+\vspace{0.2em}
+
+\begin{block}{Best individual net-PnL cell}
+\textbf{\$16.14}, net Sharpe \textbf{0.98}\\
+5min / tm\_OPCL / standard
+\end{block}
+\begin{alertblock}{Economic conclusion}
+Costs erase most gross gains. Mean net PnL is negative near a full-spread
+assumption; spread costs dominate fee changes.
+\end{alertblock}
+\end{columns}
+\source{One-share test PnL; thresholds were selected on validation and frozen before test access.}
+\end{frame}
+
+\begin{frame}{Baselines and Agentic Ablation}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=0.93\linewidth]{figures/equal_weight_vs_frozen_winner.png}
+
+\column{0.41\textwidth}
+\begin{block}{Simple-baseline comparison}
+Frozen winners usually improve on equal weighting, but both remain negative
+in all nine validation aggregates.
+\end{block}
+\vspace{0.2em}
+\begin{alertblock}{Agentic ablation}
+The agent did not dominate:
+\begin{itemize}
+  \item Aggregate agent net PnL was the lowest.
+  \item Random search produced the only positive aggregate net PnL.
+  \item Grid/random tied for the best locked-test $R^2$ cell.
+\end{itemize}
+\end{alertblock}
+\vspace{0.05em}
+\textbf{Lesson:} richer search is not automatically better when validation
+estimates are noisy.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Informative Negative Result: Trade Depth Is Unidentified}
+\begin{columns}[T,onlytextwidth]
+\column{0.51\textwidth}
+\begin{block}{Diagnostic result}
+For each ticker, the one-minute trade-OFI matrix has:
+\begin{itemize}
+  \item 78,390 pre-test observations,
+  \item matrix rank 1,
+  \item variation only at level 1,
+  \item zero variance at levels 2--10.
+\end{itemize}
+\end{block}
+\vspace{0.4em}
+\[
+X_{\rm trade}
+=
+\begin{bmatrix}
+x_{1} & 0 & \cdots & 0
+\end{bmatrix}.
+\]
+
+\column{0.45\textwidth}
+\begin{alertblock}{Consequence}
+Every weighting family produces only a scalar multiple of the same trade
+series. The downstream regression absorbs that scale, so equal, exponential,
+PCA, PLS, and ridge cannot be meaningfully distinguished for trade OFI.
+\end{alertblock}
+\vspace{0.4em}
+\textbf{Scientific implication}
+\begin{itemize}
+  \item Do not interpret trade-only differences as evidence about deep levels.
+  \item Cancel and submit depth remain testable.
+  \item The event-to-level mapping and asset universe require further audit.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and Next Research Steps}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Current limitations}
+\begin{itemize}
+  \item Two stocks and one calendar year.
+  \item Only 100 stock-days in validation and test.
+  \item Trade-depth weighting is unidentified.
+  \item No statistical confidence intervals or multiple-testing correction yet.
+  \item Simplified unit-share execution and no queue-position model.
+  \item Agent proposals are constrained to a small fixed family menu.
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Before the final report}
+\begin{itemize}
+  \item Audit deeper-level trade construction against raw messages.
+  \item Add assets, years, and market regimes.
+  \item Report bootstrap uncertainty and Diebold--Mariano comparisons.
+  \item Add contemporaneous sanity checks and stability diagnostics.
+  \item Expand literature review to 20--25 references.
+  \item Document exact prompts, interventions, compute, and failure cases.
+\end{itemize}
+\end{columns}
+\vspace{0.5em}
+\begin{block}{Longer-term extension}
+Cross-impact, hierarchical pooling across liquidity groups, and execution-aware
+PnL on a larger Nasdaq universe.
+\end{block}
+\end{frame}
+
+\begin{frame}{Project Status Overview}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{block}{Completed}
+\begin{itemize}
+  \item Event decomposition.
+  \item Three bucket sizes.
+  \item Three markout targets.
+  \item Four search baselines.
+  \item Locked-test protocol.
+  \item PnL and cost grid.
+  \item Reproducible manifest.
+\end{itemize}
+\end{block}
+
+\column{0.31\textwidth}
+\begin{block}{In Progress}
+\begin{itemize}
+  \item Trade-depth audit.
+  \item Stronger uncertainty estimates.
+  \item Expanded diagnostics.
+  \item Final report narrative.
+  \item Code and prompt documentation.
+\end{itemize}
+\end{block}
+
+\column{0.34\textwidth}
+\begin{alertblock}{Remaining Before Final Submission}
+\begin{itemize}
+  \item Broader asset/time sample.
+  \item Robust statistical tests.
+  \item Weight-stability analysis.
+  \item Cross-impact extension.
+  \item Full related-work section.
+  \item Final tables and appendix.
+\end{itemize}
+\end{alertblock}
+\end{columns}
+\vfill
+\centering
+{\large\bfseries Main conclusion}\par
+\vspace{0.25em}
+{\color{navy}Flexible and agentic search can locate positive cells, but this
+small v4 experiment does not yet establish robust, general, cost-surviving
+predictability.}
+\end{frame}
+
+\end{document}

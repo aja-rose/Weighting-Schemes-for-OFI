@@ -1,0 +1,252 @@
+{
+  "timestamp": "2026-06-03T15:39:26",
+  "ticker": "PSA",
+  "mode": "live",
+  "model": "claude-sonnet-4-6",
+  "converged": true,
+  "n_rounds": 1,
+  "max_rounds": 5,
+  "final_results": {
+    "oos_r2": {
+      "equal_weight": {
+        "1": -6.281197401092342e-06,
+        "5": -0.0006119469314560533,
+        "10": -0.0016536480721847102
+      },
+      "inverse_level": {
+        "1": 0.00011090247971290434,
+        "5": 0.00010967326506139408,
+        "10": -0.0003462275037713347
+      },
+      "exponential_decay": {
+        "1": 0.00017314254256062256,
+        "5": 0.00021190199369525153,
+        "10": -9.893397636751011e-05
+      },
+      "volume_proportional": {
+        "1": 2.6904021763640706e-05,
+        "5": -0.0003885395753977505,
+        "10": -0.0012093673840549712
+      },
+      "queue_proportional": {
+        "1": 6.616084917698828e-07,
+        "5": -0.0005938837119761065,
+        "10": -0.0016073888530581115
+      },
+      "elastic_net_learned": {
+        "1": 6.277550760025452e-05,
+        "5": -0.00035269143692451266,
+        "10": -0.0014777180894174347
+      },
+      "pca_integrated": {
+        "1": 5.08458761661057e-06,
+        "5": -0.00028406749680987,
+        "10": -0.0009414214993490599
+      },
+      "steep_exponential_decay": {
+        "1": 0.00015799272589733793,
+        "5": 0.0003328299845338778,
+        "10": 0.00015969819023420317
+      },
+      "exp_inverse_ensemble": {
+        "1": 0.00014225457252725615,
+        "5": 0.0002839612408194192,
+        "10": -1.9124754022881163e-05
+      },
+      "power_law_decay": {
+        "1": 0.000141651740133919,
+        "5": 0.0002737514105635164,
+        "10": -3.0452123402913145e-05
+      }
+    },
+    "rankings": {
+      "1": [
+        {
+          "scheme": "exponential_decay",
+          "oos_r2": 0.00017314
+        },
+        {
+          "scheme": "steep_exponential_decay",
+          "oos_r2": 0.00015799
+        },
+        {
+          "scheme": "exp_inverse_ensemble",
+          "oos_r2": 0.00014225
+        },
+        {
+          "scheme": "power_law_decay",
+          "oos_r2": 0.00014165
+        },
+        {
+          "scheme": "inverse_level",
+          "oos_r2": 0.0001109
+        },
+        {
+          "scheme": "elastic_net_learned",
+          "oos_r2": 6.278e-05
+        },
+        {
+          "scheme": "volume_proportional",
+          "oos_r2": 2.69e-05
+        },
+        {
+          "scheme": "pca_integrated",
+          "oos_r2": 5.08e-06
+        },
+        {
+          "scheme": "queue_proportional",
+          "oos_r2": 6.6e-07
+        },
+        {
+          "scheme": "equal_weight",
+          "oos_r2": -6.28e-06
+        }
+      ],
+      "5": [
+        {
+          "scheme": "steep_exponential_decay",
+          "oos_r2": 0.00033283
+        },
+        {
+          "scheme": "exp_inverse_ensemble",
+          "oos_r2": 0.00028396
+        },
+        {
+          "scheme": "power_law_decay",
+          "oos_r2": 0.00027375
+        },
+        {
+          "scheme": "exponential_decay",
+          "oos_r2": 0.0002119
+        },
+        {
+          "scheme": "inverse_level",
+          "oos_r2": 0.00010967
+        },
+        {
+          "scheme": "pca_integrated",
+          "oos_r2": -0.00028407
+        },
+        {
+          "scheme": "elastic_net_learned",
+          "oos_r2": -0.00035269
+        },
+        {
+          "scheme": "volume_proportional",
+          "oos_r2": -0.00038854
+        },
+        {
+          "scheme": "queue_proportional",
+          "oos_r2": -0.00059388
+        },
+        {
+          "scheme": "equal_weight",
+          "oos_r2": -0.00061195
+        }
+      ],
+      "10": [
+        {
+          "scheme": "steep_exponential_decay",
+          "oos_r2": 0.0001597
+        },
+        {
+          "scheme": "exp_inverse_ensemble",
+          "oos_r2": -1.912e-05
+        },
+        {
+          "scheme": "power_law_decay",
+          "oos_r2": -3.045e-05
+        },
+        {
+          "scheme": "exponential_decay",
+          "oos_r2": -9.893e-05
+        },
+        {
+          "scheme": "inverse_level",
+          "oos_r2": -0.00034623
+        },
+        {
+          "scheme": "pca_integrated",
+          "oos_r2": -0.00094142
+        },
+        {
+          "scheme": "volume_proportional",
+          "oos_r2": -0.00120937
+        },
+        {
+          "scheme": "elastic_net_learned",
+          "oos_r2": -0.00147772
+        },
+        {
+          "scheme": "queue_proportional",
+          "oos_r2": -0.00160739
+        },
+        {
+          "scheme": "equal_weight",
+          "oos_r2": -0.00165365
+        }
+      ]
+    },
+    "weight_summaries": {
+      "steep_exponential_decay": [
+        0.864664718545594,
+        0.11701964458907398,
+        0.015836886744710076,
+        0.0021432895531814954,
+        0.00029006269873789074,
+        3.9255717490068703e-05,
+        5.312683645174899e-06,
+        7.189935458662648e-07,
+        9.730519517510744e-08,
+        1.3168826149417045e-08
+      ],
+      "exp_inverse_ensemble": [
+        0.4867832052539461,
+        0.20163164598815014,
+        0.09967890815524981,
+        0.05841357319076971,
+        0.039930823984696454,
+        0.030581123444789197,
+        0.025170410114169935,
+        0.021626794763331642,
+        0.019073650789462868,
+        0.01710986431543418
+      ],
+      "power_law_decay": [
+        0.5011686015541617,
+        0.1771898583383633,
+        0.09644994233889452,
+        0.0626460751942702,
+        0.04482588245054449,
+        0.0341002041364419,
+        0.027060560910741438,
+        0.02214873229229541,
+        0.018561800057561542,
+        0.015848342726725532
+      ]
+    },
+    "n_baseline_schemes": 7,
+    "n_new_schemes": 3
+  },
+  "proposals": [
+    {
+      "name": "steep_exponential_decay",
+      "description": "A steeper exponential decay than the baseline, assigning even more weight to the best bid/ask level (level 1) and rapidly diminishing weight to deeper levels. Given that exponential_decay dominates at all horizons, testing a steeper decay curve may capture the dominance of top-of-book OFI more aggressively.",
+      "code": "def compute_weights(n_levels, ofi_train=None, returns_train=None, bid_sizes_train=None, ask_sizes_train=None):\n    import numpy as np\n    decay = 2.0\n    w = np.array([np.exp(-decay * k) for k in range(n_levels)])\n    w = w / w.sum()\n    return w",
+      "basis": "Exponential decay topped all horizons. Steeper decay (lambda=2 vs typical 0.5-1) concentrates weight further on level 1, which may reflect that top-of-book OFI is the primary price signal and deeper levels add noise rather than signal."
+    },
+    {
+      "name": "exp_inverse_ensemble",
+      "description": "A convex combination of exponential decay (lambda=1) and inverse-level weights, blending the top two performers. Uses equal blending (50/50) to capture both the rapid top-of-book emphasis from exponential decay and the smoother harmonic decline from inverse_level.",
+      "code": "def compute_weights(n_levels, ofi_train=None, returns_train=None, bid_sizes_train=None, ask_sizes_train=None):\n    import numpy as np\n    decay = 1.0\n    w_exp = np.array([np.exp(-decay * k) for k in range(n_levels)])\n    w_exp = w_exp / w_exp.sum()\n    w_inv = np.array([1.0 / (k + 1) for k in range(n_levels)])\n    w_inv = w_inv / w_inv.sum()\n    w = 0.5 * w_exp + 0.5 * w_inv\n    w = w / w.sum()\n    return w",
+      "basis": "Exponential decay and inverse_level are the top two schemes across all horizons. Blending them may smooth out the differences in their decay profiles and provide a more robust aggregation that performs well across multiple forecast horizons."
+    },
+    {
+      "name": "power_law_decay",
+      "description": "Applies a power-law (polynomial) decay w_k = 1/(k+1)^alpha with alpha=1.5, falling between inverse_level (alpha=1) and steeper exponential forms. Power-law decay is heavier-tailed than exponential, potentially capturing a more gradual but still top-weighted aggregation that is robust across horizons.",
+      "code": "def compute_weights(n_levels, ofi_train=None, returns_train=None, bid_sizes_train=None, ask_sizes_train=None):\n    import numpy as np\n    alpha = 1.5\n    w = np.array([1.0 / ((k + 1) ** alpha) for k in range(n_levels)])\n    w = w / w.sum()\n    return w",
+      "basis": "The top performers (exponential_decay and inverse_level) both prioritize top-of-book heavily with monotone decay. A power-law with alpha=1.5 sits between harmonic (alpha=1) and steeper decays, offering a middle ground. This functional form is also common in financial microstructure for modeling depth-dependent impacts."
+    }
+  ],
+  "rejected": []
+}

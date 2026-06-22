@@ -1,0 +1,3 @@
+method,best_scheme,best_oos_r2,test_oos_r2,n_params,n_evaluated,wall_time_sec
+random_search,random_011,0.14544779803968788,0.20276905264233225,10,50,1.98
+grid_search,grid_exp_1.25,0.36098284190202024,0.3886351063590844,1,120,5.21

@@ -1,0 +1,5 @@
+spec,scheme,ticker_or_group,oos_r2_combined
+pooled,exponential_decay,all,0.06508438159378904
+by_liquidity_group,exponential_decay,Q1,0.06508438159378904
+hierarchical,exponential_decay_hierarchical_s0.2,PSA,0.321032204897025
+hierarchical,exponential_decay_hierarchical_s0.3,TFX,0.05978241410128793

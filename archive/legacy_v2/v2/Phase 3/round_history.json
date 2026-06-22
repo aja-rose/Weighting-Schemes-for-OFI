@@ -1,0 +1,80 @@
+[
+  {
+    "round": 0,
+    "rankings_h1": [
+      {
+        "scheme": "exponential_decay",
+        "oos_r2": 0.00017314
+      },
+      {
+        "scheme": "inverse_level",
+        "oos_r2": 0.0001109
+      },
+      {
+        "scheme": "elastic_net_learned",
+        "oos_r2": 6.278e-05
+      },
+      {
+        "scheme": "volume_proportional",
+        "oos_r2": 2.69e-05
+      },
+      {
+        "scheme": "pca_integrated",
+        "oos_r2": 5.08e-06
+      },
+      {
+        "scheme": "queue_proportional",
+        "oos_r2": 6.6e-07
+      },
+      {
+        "scheme": "equal_weight",
+        "oos_r2": -6.28e-06
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "rankings_h1": [
+      {
+        "scheme": "exponential_decay",
+        "oos_r2": 0.00017314
+      },
+      {
+        "scheme": "steep_exponential_decay",
+        "oos_r2": 0.00015799
+      },
+      {
+        "scheme": "exp_inverse_ensemble",
+        "oos_r2": 0.00014225
+      },
+      {
+        "scheme": "power_law_decay",
+        "oos_r2": 0.00014165
+      },
+      {
+        "scheme": "inverse_level",
+        "oos_r2": 0.0001109
+      },
+      {
+        "scheme": "elastic_net_learned",
+        "oos_r2": 6.278e-05
+      },
+      {
+        "scheme": "volume_proportional",
+        "oos_r2": 2.69e-05
+      },
+      {
+        "scheme": "pca_integrated",
+        "oos_r2": 5.08e-06
+      },
+      {
+        "scheme": "queue_proportional",
+        "oos_r2": 6.6e-07
+      },
+      {
+        "scheme": "equal_weight",
+        "oos_r2": -6.28e-06
+      }
+    ]
+  }
+]

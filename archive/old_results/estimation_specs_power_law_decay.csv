@@ -1,0 +1,5 @@
+spec,scheme,ticker_or_group,oos_r2_combined
+pooled,power_law_decay,all,0.07008275709274947
+by_liquidity_group,power_law_decay,Q1,0.07008275709274947
+hierarchical,power_law_decay_hierarchical_s0.2,PSA,0.2915828850957518
+hierarchical,power_law_decay_hierarchical_s0.2,TFX,0.06558165978748265
