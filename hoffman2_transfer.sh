@@ -1,6 +1,17 @@
 #!/bin/bash
 # Transfer project to Hoffman2 and submit the job.
 # Run this script from your local machine.
+#
+# PREREQUISITES for the genuine-agent rerun (hoffman2_run.sh uses --agent-mode llm):
+#   1. The cluster job is COMPUTE-ONLY on the prebuilt cache (it does not install
+#      lobster-reconstructor or ship LOBSTER_Data). Step 3 below syncs
+#      results/v4/cache, so that cache must ALREADY contain a panel for every
+#      ticker in universe.csv. If you are broadening from 2 names to the full 14,
+#      build the cache locally first (run the pipeline locally once so all
+#      universe tickers are reconstructed and cached) BEFORE running this script.
+#   2. ANTHROPIC_API_KEY must be exported in the shell that runs `qsub`
+#      (hoffman2_run.sh uses `#$ -V` to forward it into the job). See the submit
+#      instructions printed at the end of this script.
 
 set -euo pipefail
 
@@ -33,8 +44,8 @@ rsync -avz --progress \
 
 echo "=== Transfer complete ==="
 echo ""
-echo "To submit the job, run:"
-echo "  ssh $REMOTE \"cd $REMOTE_DIR && qsub hoffman2_run.sh\""
+echo "To submit the job, run (ANTHROPIC_API_KEY is forwarded via #\$ -V):"
+echo "  ssh $REMOTE \"cd $REMOTE_DIR && export ANTHROPIC_API_KEY=... && qsub hoffman2_run.sh\""
 echo ""
 echo "To monitor:"
 echo "  ssh $REMOTE \"qstat -u arose\""
