@@ -867,10 +867,11 @@ def _make_figures(output: Path, tables: dict[str, pd.DataFrame]) -> None:
     fig.savefig(output / "equal_weight_vs_frozen_winner.png", dpi=180)
     plt.close(fig)
 
+    daily_fig_targets = DAILY_TARGETS + DAILY_CONTEMP_TARGETS
     for filename, title, targets in (
         ("short_horizon_target_comparison.png", "Short-Horizon Targets", SHORT_HORIZON_TARGETS),
-        ("daily_markout_target_comparison.png", "Daily Persistence/Null Targets", DAILY_TARGETS),
-        ("markout_target_comparison.png", "Daily Persistence/Null Targets", DAILY_TARGETS),
+        ("daily_markout_target_comparison.png", "Daily Markout + Contemporaneous Targets", daily_fig_targets),
+        ("markout_target_comparison.png", "Daily Markout + Contemporaneous Targets", daily_fig_targets),
     ):
         target_plot = test[test["target"].isin(targets)].groupby(
             "target", as_index=False
