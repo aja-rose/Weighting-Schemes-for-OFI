@@ -197,7 +197,7 @@ DEFAULT_PLOT_CONFIG = {
     "bar_page_vars":        ["target", "bet_size_col"],
     "bar_x_vars":           ["signal"],
     "bar_metrics": [
-        "pnl", "ppd", "sharpe_ratio", "hit_ratio", "long_ratio",
+        "pnl", "ppd", "ppd_bps", "sharpe_ratio", "hit_ratio", "long_ratio",
         "size_notional", "r2", "t_stat", "nr_trades", "market_corr"
     ],
     "aspect_ratio_barplots": 16 / 9,

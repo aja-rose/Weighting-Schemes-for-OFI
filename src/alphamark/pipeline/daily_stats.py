@@ -183,6 +183,8 @@ def _compute_daily_stats_for_one_signal(
 
                 # PPD = PnL / B_t (Eq.14). B_t = Bt (computed above, target-independent).
                 ppd = (pnl / Bt) if Bt > 0 else np.nan
+                # Per-notional return in basis points: the canonical "PnL in bps".
+                ppd_bps = (ppd * 1e4) if np.isfinite(ppd) else np.nan
 
                 # hit_ratio — bet-independent (Cucuringu §5.10)
                 if m_hit.any():
@@ -212,6 +214,7 @@ def _compute_daily_stats_for_one_signal(
 
                 stats['pnl'][signal][qlabel][target][bet]           = pnl
                 stats['ppd'][signal][qlabel][target][bet]           = ppd
+                stats['ppd_bps'][signal][qlabel][target][bet]       = ppd_bps
                 stats['size_notional'][signal][qlabel][target][bet] = Bt
                 stats['nr_instr'][signal][qlabel][target][bet]      = nr_instr_today
                 stats['nr_trades'][signal][qlabel][target][bet]     = n_trades_tgt
@@ -273,7 +276,9 @@ def compute_daily_stats(
     for col in want_numeric:
         if col not in df.columns:
             continue
-        arr = pd.to_numeric(df[col], errors='coerce').to_numpy().astype('float64', copy=False)
+        # copy=True guarantees a writeable array; pandas copy-on-write (>=3.0)
+        # otherwise returns a read-only view and the in-place fill below raises.
+        arr = pd.to_numeric(df[col], errors='coerce').to_numpy().astype('float64', copy=True)
         arr[~np.isfinite(arr)] = np.nan
         df_np[col] = arr
 

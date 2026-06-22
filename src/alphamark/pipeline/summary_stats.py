@@ -53,7 +53,9 @@ def _qlabel(q: float) -> str:
 
 
 def _float_clean(arr: np.ndarray) -> np.ndarray:
-    out = np.asarray(arr, dtype="float64")
+    # np.array (not np.asarray) forces a writeable copy; pandas copy-on-write
+    # (>=3.0) otherwise yields a read-only view and the in-place fill below raises.
+    out = np.array(arr, dtype="float64")
     out[~np.isfinite(out)] = np.nan
     return out
 
@@ -503,6 +505,9 @@ def _compute_summary_stats_core(
         out_nested['nr_instr'][s][ql][t][b]      = float(nrin_mean) if np.isfinite(nrin_mean) else np.nan
         out_nested['nr_trades'][s][ql][t][b]     = float(ntrd_tot)  if np.isfinite(ntrd_tot)  else np.nan
         out_nested['ppd'][s][ql][t][b]          = float(ppd_val)   if np.isfinite(ppd_val)   else np.nan
+        # Per-notional return in basis points (= ppd * 1e4) so the summary-sourced
+        # bar report can render the dedicated ppd_bps panel.
+        out_nested['ppd_bps'][s][ql][t][b]      = float(ppd_val * 1e4) if np.isfinite(ppd_val) else np.nan
 
     # market_corr — Spearman(PnL_t, SPY_t)
     if effective_spy_map:
