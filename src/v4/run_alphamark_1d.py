@@ -53,7 +53,7 @@ def build_alphamark_env(
     return env
 
 
-def run(cache_dir: str, output_root: str) -> int:
+def run(cache_dir: str, output_root: str, predictions_csv: str | None = None) -> int:
     panel_path = Path(cache_dir) / "panel_1d.npz"
     if not panel_path.exists():
         raise FileNotFoundError(
@@ -61,9 +61,22 @@ def run(cache_dir: str, output_root: str) -> int:
         )
     panel = load_panel(panel_path)
     export_dir = str(Path(output_root).resolve() / "features")
-    predictions_csv = Path(cache_dir).parent / "locked_test_predictions.csv"
+    # The experiment writes locked_test_predictions.csv next to its outputs. The
+    # default cache layout nests cache_dir under output_dir, so the predictions
+    # file is one level up from the cache; allow an explicit override for
+    # non-default layouts. Warn (rather than silently fall back to raw-only
+    # signals) when the file is missing so the loss of pret_pred_* is visible.
+    if predictions_csv is None:
+        predictions_csv = str(Path(cache_dir).parent / "locked_test_predictions.csv")
+    if not Path(predictions_csv).exists():
+        print(
+            f"[alphamark 1d] predictions CSV not found at {predictions_csv}; "
+            "exporting raw-OFI signals only (no pret_pred_<method>). "
+            "Pass --predictions-csv to point at the experiment's "
+            "locked_test_predictions.csv."
+        )
     export_daily_panel_to_alphamark(
-        panel, export_dir, predictions_csv=str(predictions_csv)
+        panel, export_dir, predictions_csv=predictions_csv
     )
     dates = panel.frame["target_date"].astype(str)
     config_path = write_alphamark_config(output_root)
@@ -89,8 +102,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="alphamark 1-day markout pass")
     parser.add_argument("--cache-dir", default="results/v4/cache")
     parser.add_argument("--output-root", default="results/alphamark")
+    parser.add_argument(
+        "--predictions-csv",
+        default=None,
+        help="Path to the experiment's locked_test_predictions.csv (for the "
+        "fitted pret_pred_<method> signal). Defaults to the file one level up "
+        "from --cache-dir. If absent, raw-OFI signals only.",
+    )
     args = parser.parse_args()
-    raise SystemExit(run(args.cache_dir, args.output_root))
+    raise SystemExit(run(args.cache_dir, args.output_root, args.predictions_csv))
 
 
 if __name__ == "__main__":
