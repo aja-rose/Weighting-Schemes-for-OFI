@@ -16,12 +16,40 @@ from ..data.loader import (
     load_lobster_or_reconstructed_day_7z,
 )
 from ..data.sanity import combined_sanity_row, write_sanity_reports
-from .core import DAILY_TARGETS, SHORT_HORIZON_TARGETS, DailyPanel, SIGNALS
+from .core import (
+    DAILY_CONTEMP_TARGETS,
+    DAILY_TARGETS,
+    SHORT_HORIZON_TARGETS,
+    DailyPanel,
+    SIGNALS,
+)
 
-BUCKETS = ("1min", "5min", "30min", "1d")
-BUCKET_MINUTES = {"1min": 1, "5min": 5, "30min": 30, "1d": None}
-INTRADAY_TARGET_BUCKETS = frozenset(("1min",))
-CACHE_SCHEMA_VERSION = 5
+# Per-bucket intraday target specs. Each intraday panel emits one contemporaneous
+# (same-bucket) target and one or more forward (n-buckets-ahead) targets, measured
+# in that bucket's native units. Forward horizons are in *bucket counts*.
+INTRADAY_TARGET_SPECS = {
+    "1min": {
+        "contemp": "ret_same_60s",
+        "forward": {"ret_fwd_60s": 1, "ret_fwd_5m": 5, "ret_fwd_10m": 10},
+    },
+    "5min_intraday": {
+        "contemp": "ret_same_5m",
+        "forward": {"ret_fwd_5m_bkt": 1, "ret_fwd_15m_bkt": 3},
+    },
+    "30min_intraday": {
+        "contemp": "ret_same_30m",
+        "forward": {"ret_fwd_30m_bkt": 1},
+    },
+}
+# Daily-aggregation buckets keep the existing horse-race (next-day targets + the
+# new opcl_same contemp). Intraday buckets get per-bucket contemp+forward targets.
+BUCKETS = ("1min", "5min", "30min", "1d", "5min_intraday", "30min_intraday")
+BUCKET_MINUTES = {
+    "1min": 1, "5min": 5, "30min": 30, "1d": None,
+    "5min_intraday": 5, "30min_intraday": 30,
+}
+INTRADAY_TARGET_BUCKETS = frozenset(INTRADAY_TARGET_SPECS)
+CACHE_SCHEMA_VERSION = 6
 RAW_TRADE_DEPTH_AUDIT_FILE = "trade_depth_raw_audit.csv"
 SPLIT_POLICY = "strict_calendar_target_date"
 SPLIT_BASIS = "target_date"
@@ -332,17 +360,22 @@ def _standardize_and_align(
         "clop": opens[1:] / closes[:-1] - 1.0,
         "tm_opcl": closes[1:] / opens[1:] - 1.0,
         "clcl": closes[1:] / closes[:-1] - 1.0,
+        # Same-day open->close contemporaneous markout (descriptive, paired with
+        # the SAME day's summed OFI). Entry/exit prices are day t's own o/c.
+        "opcl_same": closes[:-1] / opens[:-1] - 1.0,
         "entry_clop": closes[:-1],
         "exit_clop": opens[1:],
         "entry_tm_opcl": opens[1:],
         "exit_tm_opcl": closes[1:],
         "entry_clcl": closes[:-1],
         "exit_clcl": closes[1:],
+        "entry_opcl_same": opens[:-1],
+        "exit_opcl_same": closes[:-1],
         "entry_spread": spreads[:-1],
         "exit_spread": spreads[1:],
     })
     levels = {signal: values[:-1] for signal, values in daily_levels.items()}
-    valid = _valid_price_rows(frame, DAILY_TARGETS)
+    valid = _valid_price_rows(frame, DAILY_TARGETS + DAILY_CONTEMP_TARGETS)
     frame = frame.loc[valid].reset_index(drop=True)
     levels = {signal: values[valid] for signal, values in levels.items()}
     _validate_ticker_splits(ticker, frame["split"].to_numpy())
@@ -375,16 +408,15 @@ def _standardize_and_align_intraday(
         std = np.std(train_buckets, axis=0)
         stds[signal] = np.where(std > 1e-12, std, 1.0)
 
+    spec = INTRADAY_TARGET_SPECS[bucket_size]
+    contemp_name = spec["contemp"]
+    forward_horizons = spec["forward"]
+    max_horizon = max(forward_horizons.values())
+
     frames = []
     level_parts = {signal: [] for signal in SIGNALS}
     for day, split in zip(days, day_splits):
         n = len(day["close_price"])
-        forward_horizons = {
-            "ret_fwd_60s": 1,
-            "ret_fwd_5m": 5,
-            "ret_fwd_10m": 10,
-        }
-        max_horizon = max(forward_horizons.values())
         if n <= max_horizon:
             continue
         row_count = n - max_horizon
@@ -396,11 +428,14 @@ def _standardize_and_align_intraday(
             "bucket_start_sec": day["bucket_start_sec"][:row_count],
             "entry_spread": day["spread_avg"][:row_count],
             "exit_spread": day["spread_avg"][1:1 + row_count],
-            "ret_same_60s": day["close_price"][:row_count] / day["open_price"][:row_count] - 1.0,
-            "entry_ret_same_60s": day["open_price"][:row_count],
-            "exit_ret_same_60s": day["close_price"][:row_count],
-            "entry_spread_ret_same_60s": day["spread_avg"][:row_count],
-            "exit_spread_ret_same_60s": day["spread_avg"][:row_count],
+            # Contemporaneous: (close - open)/open within the SAME bucket.
+            contemp_name: (
+                day["close_price"][:row_count] / day["open_price"][:row_count] - 1.0
+            ),
+            f"entry_{contemp_name}": day["open_price"][:row_count],
+            f"exit_{contemp_name}": day["close_price"][:row_count],
+            f"entry_spread_{contemp_name}": day["spread_avg"][:row_count],
+            f"exit_spread_{contemp_name}": day["spread_avg"][:row_count],
         }
         for target, horizon in forward_horizons.items():
             base[target] = (

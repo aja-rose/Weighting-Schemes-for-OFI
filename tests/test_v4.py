@@ -15,6 +15,7 @@ from src.v4.core import (
     validate_scheme_pair,
 )
 from src.v4.data import (
+    INTRADAY_TARGET_SPECS,
     _calendar_split_cutoffs,
     _concat_panels,
     _standardize_and_align,
@@ -247,7 +248,13 @@ def test_intraday_alignment_no_overnight_and_filters_invalid_rows():
     days = _intraday_raw_days_from("2022-01-03", 12, buckets=12)
     days[1]["close_price"][0] = np.nan
     panel = _standardize_and_align("AAA", days, "1min", ("2022-01-08", "2022-01-10"))
-    assert set(SHORT_HORIZON_TARGETS).issubset(panel.frame.columns)
+    # The additive design makes SHORT_HORIZON_TARGETS a union across intraday
+    # panels; the 1min panel carries exactly its own spec's targets.
+    one_min_targets = {
+        INTRADAY_TARGET_SPECS["1min"]["contemp"],
+        *INTRADAY_TARGET_SPECS["1min"]["forward"].keys(),
+    }
+    assert one_min_targets.issubset(panel.frame.columns)
     assert not set(DAILY_TARGETS).intersection(panel.frame.columns)
     assert np.all(panel.frame["date"] == panel.frame["target_date"])
     assert np.all(np.isfinite(panel.frame["ret_fwd_60s"]))

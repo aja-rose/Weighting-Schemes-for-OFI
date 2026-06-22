@@ -12,6 +12,7 @@ import pandas as pd
 
 from .core import (
     CANDIDATE_BUDGET,
+    DAILY_CONTEMP_TARGETS,
     DAILY_TARGETS,
     FAMILIES,
     PRIMARY_TARGET,
@@ -31,6 +32,8 @@ from .core import (
 )
 from .data import (
     BUCKETS,
+    INTRADAY_TARGET_BUCKETS,
+    INTRADAY_TARGET_SPECS,
     SPLIT_BASIS,
     SPLIT_POLICY,
     SPLIT_RATIOS,
@@ -306,9 +309,12 @@ def _evaluate_budget(
 
 
 def _targets_for_panel(panel: DailyPanel) -> tuple[str, ...]:
-    if panel.bucket_size == "1min":
-        return tuple(target for target in SHORT_HORIZON_TARGETS if target in panel.frame.columns)
-    return tuple(target for target in DAILY_TARGETS if target in panel.frame.columns)
+    if panel.bucket_size in INTRADAY_TARGET_BUCKETS:
+        spec = INTRADAY_TARGET_SPECS[panel.bucket_size]
+        names = (spec["contemp"], *spec["forward"].keys())
+        return tuple(name for name in names if name in panel.frame.columns)
+    daily = DAILY_TARGETS + DAILY_CONTEMP_TARGETS
+    return tuple(target for target in daily if target in panel.frame.columns)
 
 
 def _test_candidate(
@@ -879,15 +885,15 @@ def _make_figures(output: Path, tables: dict[str, pd.DataFrame]) -> None:
         fig.savefig(output / filename, dpi=180)
         plt.close(fig)
 
-    pnl_plot = pnl.groupby("method", as_index=False)[["gross_pnl", "net_pnl"]].sum()
+    pnl_plot = pnl.groupby("method", as_index=False)[["gross_bps", "net_bps"]].mean()
     x = np.arange(len(pnl_plot))
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.bar(x - 0.2, pnl_plot["gross_pnl"], 0.4, label="Gross")
-    ax.bar(x + 0.2, pnl_plot["net_pnl"], 0.4, label="Net")
+    ax.bar(x - 0.2, pnl_plot["gross_bps"], 0.4, label="Gross")
+    ax.bar(x + 0.2, pnl_plot["net_bps"], 0.4, label="Net")
     ax.set_xticks(x)
     ax.set_xticklabels(pnl_plot["method"])
-    ax.set_ylabel("One-share dollar PnL")
-    ax.set_title("Gross versus Net Locked-Test PnL")
+    ax.set_ylabel("Mean per-notional PnL (bps)")
+    ax.set_title("Gross versus Net Locked-Test PnL (basis points)")
     ax.legend()
     fig.tight_layout()
     fig.savefig(output / "gross_vs_net_pnl.png", dpi=180)
@@ -895,8 +901,8 @@ def _make_figures(output: Path, tables: dict[str, pd.DataFrame]) -> None:
 
     heat = cost.groupby(
         ["spread_multiplier", "fee"], as_index=False
-    )["net_pnl"].mean().pivot(
-        index="fee", columns="spread_multiplier", values="net_pnl"
+    )["net_bps"].mean().pivot(
+        index="fee", columns="spread_multiplier", values="net_bps"
     )
     fig, ax = plt.subplots(figsize=(7, 4))
     image = ax.imshow(heat.values, aspect="auto", cmap="RdYlGn")
@@ -906,7 +912,7 @@ def _make_figures(output: Path, tables: dict[str, pd.DataFrame]) -> None:
     ax.set_yticklabels(heat.index)
     ax.set_xlabel("Spread multiplier")
     ax.set_ylabel("Fee per share per side")
-    ax.set_title("Mean Net PnL Cost Sensitivity")
+    ax.set_title("Mean Net PnL Cost Sensitivity (bps)")
     fig.colorbar(image, ax=ax)
     fig.tight_layout()
     fig.savefig(output / "cost_heatmap.png", dpi=180)
@@ -935,96 +941,93 @@ model confidence set, and FDR summaries are post-freeze inference only.
 
 PnL uses execution_model=marketable_full_entry_exit_spread, fill assumption
 "immediate full fill", and queue assumption "not modeled".
+
+Contemporaneous targets (opcl_same, ret_same_60s, ret_same_5m, ret_same_30m)
+pair OFI measured over an interval with the price change over that SAME interval.
+Their OOS R-squared is explanatory/descriptive and is
+NOT a tradeable forecast; only the forward targets carry a
+predictability interpretation.
+
+All PnL is reported as per-notional return in basis points (PnL divided by the
+sum of active entry notionals, times 1e4). Dollar one-share PnL is retained in
+the raw result tables for reference but is not the reported unit.
 """
     (output / "DISCLOSURE.md").write_text(text, encoding="ascii")
 
 
 def _write_summary(output: Path, tables: dict[str, pd.DataFrame]) -> None:
+    from .core import CONTEMP_TARGETS
+
     test = tables["locked_test_results"].sort_values("test_r2", ascending=False)
-    pnl = tables["pnl_results"].sort_values("net_pnl", ascending=False)
+    pnl = tables["pnl_results"].sort_values("net_bps", ascending=False)
     best_test = test.iloc[0]
-    best_pnl = pnl.iloc[0]
-    aggregate = pnl.groupby("method")[["gross_pnl", "net_pnl"]].sum()
-    short_pnl = pnl[pnl["target"].isin(SHORT_HORIZON_TARGETS)]
-    short_zero_text = ""
-    if not short_pnl.empty:
-        zero_count = int(short_pnl["trade_count"].eq(0).sum())
-        total_count = int(len(short_pnl))
-        short_zero_text = (
-            f"- Short-horizon PnL inactivity: {zero_count}/{total_count} "
-            f"cells ({100.0 * zero_count / total_count:.1f}%) had zero locked-test "
-            "trades after frozen cost-aware thresholding."
-        )
-    test_r2_cols = [col for col in test.columns if col.startswith("test_r2_")]
+
+    forward = test[~test["target"].isin(CONTEMP_TARGETS)]
+    contemp = test[test["target"].isin(CONTEMP_TARGETS)]
+    best_forward = forward.iloc[0] if not forward.empty else None
+    best_contemp = contemp.iloc[0] if not contemp.empty else None
+
+    test_r2_cols = [c for c in test.columns if c.startswith("test_r2_")]
     ticker_count = len([
-        col for col in test_r2_cols
-        if col not in {"test_r2_trade", "test_r2_cancel", "test_r2_submit"}
+        c for c in test_r2_cols
+        if c not in {"test_r2_trade", "test_r2_cancel", "test_r2_submit"}
     ])
-    pnl_ci = tables.get("bootstrap_pnl", pd.DataFrame())
-    ci_text = ""
-    if not pnl_ci.empty and "net_pnl_ci_low" in pnl_ci.columns:
-        top_ci = pnl_ci[
-            (pnl_ci["bucket_size"] == best_pnl["bucket_size"])
-            & (pnl_ci["target"] == best_pnl["target"])
-            & (pnl_ci["method"] == best_pnl["method"])
-            & (pnl_ci["triplet"] == best_pnl["triplet"])
-        ]
-        if not top_ci.empty:
-            ci_text = (
-                f" Bootstrap net-PnL CI: [{top_ci.iloc[0]['net_pnl_ci_low']:.2f}, "
-                f"{top_ci.iloc[0]['net_pnl_ci_high']:.2f}]."
-            )
+    pnl_by_method = pnl.groupby("method")[["gross_bps", "net_bps"]].mean()
+
     lines = [
         "# V4 Experiment Summary",
         "",
         (
-            "This is a preliminary demonstration using the configured "
-            f"LOBSTER_Data universe with {ticker_count} tickers."
+            "Preliminary demonstration using the configured LOBSTER_Data universe "
+            f"with {ticker_count} tickers. Following Cucuringu et al., OOS R-squared "
+            "is the headline metric; trading PnL is reported as a robustness check "
+            "(economic significance), in per-notional basis points."
         ),
         "",
-        "Headline target: ret_fwd_60s. Additional multi-bucket forward "
-        "targets are ret_fwd_5m and ret_fwd_10m. ret_same_60s is a "
-        "contemporaneous positive-control diagnostic. Daily targets are "
-        "persistence/null comparisons.",
-        "All 1-minute short-horizon targets use the common row intersection "
-        "required by ret_fwd_10m, so target comparisons share the same rows.",
-        "",
-        "## Headline results",
+        "## Headline results (OOS R-squared)",
         "",
         (
-            f"- Highest locked-test pooled R-squared: {best_test['test_r2']:.4f} "
+            f"- Highest locked-test pooled OOS R-squared: {best_test['test_r2']:.4f} "
             f"for {best_test['bucket_size']} / {best_test['target']} / "
             f"{best_test['method']} ({best_test['triplet']})."
         ),
-        (
-            f"- Highest baseline net PnL cell: ${best_pnl['net_pnl']:.2f} "
-            f"for {best_pnl['bucket_size']} / {best_pnl['target']} / "
-            f"{best_pnl['method']}.{ci_text}"
-        ),
-        "- Validation R-squared is generally negative; positive test cells are not "
-        "evidence of broad predictability.",
-        "- Costs materially reduce gross PnL. Net performance is the relevant result.",
-        short_zero_text,
-        "",
-        "## Aggregate locked-test PnL by search method",
-        "",
-        "| Method | Gross PnL | Net PnL |",
-        "|---|---:|---:|",
     ]
-    for method, row in aggregate.iterrows():
+    if best_forward is not None:
         lines.append(
-            f"| {method} | ${row['gross_pnl']:.2f} | ${row['net_pnl']:.2f} |"
+            f"- Best PREDICTIVE (forward) R-squared: {best_forward['test_r2']:.4f} "
+            f"for {best_forward['bucket_size']} / {best_forward['target']}."
+        )
+    if best_contemp is not None:
+        lines.append(
+            f"- Best CONTEMPORANEOUS (explanatory) R-squared: "
+            f"{best_contemp['test_r2']:.4f} for {best_contemp['bucket_size']} / "
+            f"{best_contemp['target']}. Contemporaneous regressions pair OFI with "
+            "the price move over the SAME window; they are descriptive, NOT a "
+            "tradeable forecast."
+        )
+    lines.extend([
+        "- Validation R-squared is generally negative; positive forward test cells "
+        "are not by themselves evidence of broad predictability.",
+        "",
+        "## Robustness: economic significance (PnL in basis points)",
+        "",
+        "PnL is per-notional (return per unit notional) in basis points; it is a "
+        "secondary, cost-sensitive check on the R-squared findings, not the headline.",
+        "",
+        "| Method | Mean gross (bps) | Mean net (bps) |",
+        "|---|---:|---:|",
+    ])
+    for method, row in pnl_by_method.iterrows():
+        lines.append(
+            f"| {method} | {row['gross_bps']:.2f} | {row['net_bps']:.2f} |"
         )
     lines.extend([
         "",
         "## Scope limitation",
         "",
-        "The reconstructed books contain ten visible levels. Depth-weighted "
-        "cancel/submit OFI interpretation depends on reconstruction sanity, "
-        "liquidity, and level occupancy diagnostics. Trade is fixed to level 1.",
-        "",
-        "See `run_manifest.json` for split dates, seeds, thresholds, cost grids, "
-        "frozen specifications, and test-access timestamps.",
+        "The reconstructed books contain ten visible levels. Trade is fixed to "
+        "level 1; cancel/submit depths are weighted. See `run_manifest.json` for "
+        "split dates, seeds, thresholds, cost grids, and frozen specifications.",
         "",
     ])
     (output / "SUMMARY.md").write_text("\n".join(lines), encoding="ascii")

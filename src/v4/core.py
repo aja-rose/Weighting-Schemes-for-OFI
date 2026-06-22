@@ -16,9 +16,22 @@ SHORT_HORIZON_TARGETS = (
     "ret_fwd_5m",
     "ret_fwd_10m",
     "ret_same_60s",
+    # 5-minute intraday panel
+    "ret_same_5m",
+    "ret_fwd_5m_bkt",
+    "ret_fwd_15m_bkt",
+    # 30-minute intraday panel
+    "ret_same_30m",
+    "ret_fwd_30m_bkt",
 )
 DAILY_TARGETS = ("clop", "tm_opcl", "clcl")
-TARGETS = SHORT_HORIZON_TARGETS + DAILY_TARGETS
+# Same-day open->close return paired with same-day OFI (descriptive/explanatory,
+# NOT a tradeable forecast). Added to the daily-aggregation panels.
+DAILY_CONTEMP_TARGETS = ("opcl_same",)
+# Every contemporaneous (same-period) target across all horizons. Used by the
+# reporting layer to separate explanatory R^2 from predictive R^2.
+CONTEMP_TARGETS = ("ret_same_60s", "ret_same_5m", "ret_same_30m", "opcl_same")
+TARGETS = SHORT_HORIZON_TARGETS + DAILY_TARGETS + DAILY_CONTEMP_TARGETS
 PRIMARY_TARGET = "ret_fwd_60s"
 CANDIDATE_BUDGET = 10
 TRADE_FIXED_FAMILY = "level1"

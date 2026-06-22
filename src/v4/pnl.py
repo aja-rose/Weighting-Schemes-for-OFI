@@ -73,6 +73,9 @@ def evaluate_pnl(
     if contrib.empty:
         return {
             "gross_pnl": 0.0,
+            "notional": 0.0,
+            "gross_bps": 0.0,
+            "net_bps": 0.0,
             "spread_cost": 0.0,
             "fee_cost": 0.0,
             "slippage_cost": 0.0,
@@ -93,6 +96,12 @@ def evaluate_pnl(
     gross = contrib["gross_pnl"].to_numpy(dtype=float)
     n_trades = int(active.sum())
     gross_total = float(contrib["gross_pnl"].sum())
+    notional_total = float(contrib["notional"].sum())
+    net_total = float(contrib["net_pnl"].sum())
+
+    def _bps(value: float) -> float:
+        return (value / notional_total) * 1e4 if notional_total > 0 else 0.0
+
     fee_cost = float(contrib["fee_cost"].sum())
     slippage_cost = float(contrib["slippage_cost"].sum())
     spread_base = float(contrib["spread_base_cost"].sum())
@@ -105,6 +114,9 @@ def evaluate_pnl(
     active_mask = active > 0
     return {
         "gross_pnl": gross_total,
+        "notional": notional_total,
+        "gross_bps": _bps(gross_total),
+        "net_bps": _bps(net_total),
         "spread_cost": float(contrib["spread_cost"].sum()),
         "fee_cost": fee_cost,
         "slippage_cost": slippage_cost,
@@ -146,6 +158,7 @@ def pnl_contributions(
     pos = pos[valid]
     gross = pos * (exit_price[valid] - entry[valid])
     active = np.abs(pos)
+    notional = active * np.abs(entry[valid])
     spread_base_cost = active * (
         entry_spread[valid] / 2.0 + exit_spread[valid] / 2.0
     )
@@ -170,6 +183,7 @@ def pnl_contributions(
         "position": pos,
         "position_change": position_change,
         "gross_pnl": gross,
+        "notional": notional,
         "spread_base_cost": spread_base_cost,
         "spread_cost": spread_cost,
         "fee_cost": fee_cost,
@@ -232,6 +246,18 @@ def _holding_period_label(target: str) -> str:
         return "next open to next close"
     if target == "clcl":
         return "close to next close"
+    if target == "opcl_same":
+        return "same-day open to close contemporaneous"
+    if target == "ret_same_5m":
+        return "same five-minute bucket contemporaneous"
+    if target == "ret_same_30m":
+        return "same thirty-minute bucket contemporaneous"
+    if target == "ret_fwd_5m_bkt":
+        return "next five-minute bucket"
+    if target == "ret_fwd_15m_bkt":
+        return "next three five-minute buckets"
+    if target == "ret_fwd_30m_bkt":
+        return "next thirty-minute bucket"
     return "target-specific"
 
 
