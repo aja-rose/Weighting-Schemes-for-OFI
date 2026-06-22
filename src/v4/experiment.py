@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .agent_search import agent_candidates_llm
 from .core import (
     CANDIDATE_BUDGET,
     DAILY_CONTEMP_TARGETS,
@@ -46,8 +47,8 @@ from .inference import (
     block_bootstrap_pnl,
     build_prediction_table,
     diebold_mariano_pairwise,
-    model_confidence_set,
     multiple_testing_fdr,
+    one_se_loss_band,
 )
 from .pnl import (
     EXECUTION_MODEL,
@@ -67,6 +68,14 @@ class V4Config:
     cache_dir: str = "results/v4/cache"
     seed: int = 20260612
     rebuild_cache: bool = False
+    # Search behaviour for the "agent" method. "llm" routes candidate proposal
+    # through the genuine LLM family-pair agent in src/v4/agent_search.py;
+    # "heuristic" keeps the deterministic _agent_candidates fallback (default, so
+    # offline runs and tests need no API key). agent_dry_run exercises the llm
+    # path with fixed offline proposals (no Anthropic call).
+    agent_mode: str = "heuristic"
+    agent_model: str = "claude-sonnet-4-6"
+    agent_dry_run: bool = False
 
 
 @dataclass
@@ -393,7 +402,16 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
                 "standard", _standard_candidates(), evaluator
             )
             standard.sort(key=lambda item: item.validation_r2, reverse=True)
-            agent, agent_ledger = _agent_candidates(standard, evaluator)
+            if config.agent_mode == "llm":
+                agent, agent_ledger = agent_candidates_llm(
+                    standard,
+                    evaluator,
+                    seed=seed,
+                    model=config.agent_model,
+                    dry_run=config.agent_dry_run,
+                )
+            else:
+                agent, agent_ledger = _agent_candidates(standard, evaluator)
             grid, grid_ledger = _evaluate_budget(
                 "grid", _grid_candidates(), evaluator
             )
@@ -611,7 +629,7 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
     dm_table = diebold_mariano_pairwise(
         locked_predictions
     ) if not locked_predictions.empty else pd.DataFrame()
-    mcs_table = model_confidence_set(
+    loss_band_table = one_se_loss_band(
         locked_predictions
     ) if not locked_predictions.empty else pd.DataFrame()
     bootstrap_pnl = block_bootstrap_pnl(
@@ -635,7 +653,7 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
         "bootstrap_metric_differences": bootstrap_differences,
         "bootstrap_pnl": bootstrap_pnl,
         "diebold_mariano_pairwise": dm_table,
-        "model_confidence_set": mcs_table,
+        "one_se_loss_band": loss_band_table,
         "multiple_testing_fdr": fdr_table,
         "standardized_trade_depth_diagnostics": _standardized_trade_depth_diagnostics(panels),
         "trade_depth_raw_audit": load_raw_trade_depth_audit(config.cache_dir),
@@ -749,10 +767,30 @@ def _write_manifest(
             }
             for split, part in panel.frame.groupby("split")
         }
+    agent_ledger_table = tables.get("agent_ledger", pd.DataFrame())
+    agent_source_counts: dict[str, int] = {}
+    if {"method", "validation_status", "source_family"}.issubset(agent_ledger_table.columns):
+        evaluated_agent = agent_ledger_table[
+            (agent_ledger_table["method"] == "agent")
+            & (agent_ledger_table["validation_status"] == "evaluated")
+        ]
+        agent_source_counts = {
+            str(source): int(count)
+            for source, count in evaluated_agent["source_family"].value_counts().items()
+        }
     manifest = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "frozen_utc": frozen_timestamp,
         "seed": config.seed,
+        "agent_search": {
+            "mode": config.agent_mode,
+            "model": config.agent_model if config.agent_mode == "llm" else None,
+            "dry_run": config.agent_dry_run,
+            # Per-source counts of the evaluated "agent" candidates, so a reader
+            # can verify the slate was genuinely LLM-driven (agent_llm_round*)
+            # rather than filled by the deterministic fallback (agent_fallback_fill).
+            "evaluated_candidates_by_source": agent_source_counts,
+        },
         "data_dirs": config.data_dirs,
         "split_policy": SPLIT_POLICY,
         "split_basis": SPLIT_BASIS,
@@ -778,7 +816,10 @@ def _write_manifest(
             "bootstrap_blocks": "ticker,target_date stock-day blocks",
             "bootstrap_replications": 200,
             "diebold_mariano": "post-freeze pairwise pooled loss differences",
-            "model_confidence_set": "post-freeze by bucket_size,target",
+            "one_se_loss_band": (
+                "descriptive one-standard-error pooled-loss band by "
+                "bucket_size,target; not the Hansen-Lunde-Nason MCS"
+            ),
             "fdr": "Benjamini-Hochberg within target family",
         },
         "execution_model": EXECUTION_MODEL,
@@ -938,7 +979,9 @@ trade OFI is not admitted as a weighting candidate.
 All model and threshold selection used validation data. Only frozen winners
 were evaluated on the locked test set. No post-test candidate revision,
 re-ranking, or threshold adjustment is permitted. Bootstrap, Diebold-Mariano,
-model confidence set, and FDR summaries are post-freeze inference only.
+the one-standard-error pooled-loss band (a descriptive summary, not the
+Hansen-Lunde-Nason model confidence set), and FDR summaries are post-freeze
+inference only.
 
 PnL uses execution_model=marketable_full_entry_exit_spread, fill assumption
 "immediate full fill", and queue assumption "not modeled".
@@ -1042,6 +1085,9 @@ def _default_config(args) -> V4Config:
         cache_dir=args.cache_dir,
         seed=args.seed,
         rebuild_cache=args.rebuild_cache,
+        agent_mode=args.agent_mode,
+        agent_model=args.agent_model,
+        agent_dry_run=args.agent_dry_run,
     )
 
 
@@ -1070,6 +1116,20 @@ def main() -> None:
     parser.add_argument("--universe", default="universe.csv")
     parser.add_argument("--seed", type=int, default=20260612)
     parser.add_argument("--rebuild-cache", action="store_true")
+    parser.add_argument(
+        "--agent-mode",
+        choices=("heuristic", "llm"),
+        default="heuristic",
+        help="'llm' uses the genuine LLM family-pair agent for the 'agent' "
+        "search method (needs ANTHROPIC_API_KEY); 'heuristic' (default) uses "
+        "the deterministic fallback.",
+    )
+    parser.add_argument("--agent-model", default="claude-sonnet-4-6")
+    parser.add_argument(
+        "--agent-dry-run",
+        action="store_true",
+        help="With --agent-mode llm, use fixed offline proposals (no API call).",
+    )
     args = parser.parse_args()
     run_experiment(_default_config(args))
 

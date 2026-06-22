@@ -27,9 +27,10 @@ from src.v4.inference import (
     block_bootstrap_pnl,
     build_prediction_table,
     diebold_mariano_pairwise,
-    model_confidence_set,
     multiple_testing_fdr,
+    one_se_loss_band,
 )
+from src.v4.agent_search import agent_candidates_llm
 from src.v4.experiment import _grid_candidates, _load_data_dirs_from_universe, _random_candidates
 from src.v4.pnl import evaluate_pnl, pnl_contributions
 
@@ -371,7 +372,7 @@ def test_inference_tables_are_finite_on_synthetic_data():
     r2 = block_bootstrap_oos_r2(predictions, n_boot=10, seed=1)
     diff = block_bootstrap_metric_difference(predictions, n_boot=10, seed=2)
     dm = diebold_mariano_pairwise(predictions)
-    mcs = model_confidence_set(predictions)
+    loss_band = one_se_loss_band(predictions)
     fdr = multiple_testing_fdr(dm)
     contrib = pnl_contributions(panel, "clcl", predictions_a, 0.0, -1.0, 1.0, 0.003, 0.0)
     contrib.insert(0, "triplet", "trade_l1|equal|equal")
@@ -379,9 +380,71 @@ def test_inference_tables_are_finite_on_synthetic_data():
     contrib.insert(0, "target", "clcl")
     contrib.insert(0, "bucket_size", "1d")
     boot_pnl = block_bootstrap_pnl(contrib, n_boot=10, seed=3)
-    for table in (r2, diff, dm, mcs, fdr, boot_pnl):
+    for table in (r2, diff, dm, loss_band, fdr, boot_pnl):
         assert not table.empty
+    assert "method_note" in loss_band.columns
+    assert "within_one_se_band" in loss_band.columns
     assert np.isfinite(r2["oos_r2"]).all()
     assert np.isfinite(diff["mse_diff"]).all()
     assert np.isfinite(dm["dm_stat"]).all()
     assert np.isfinite(boot_pnl["net_pnl"]).all()
+
+
+class _StubFit:
+    """Minimal stand-in for FittedCandidate (only the fields agent_search reads)."""
+
+    def __init__(self, pair: SchemePair, validation_r2: float):
+        self.triplet = pair
+        self.validation_r2 = validation_r2
+
+
+def test_agent_candidates_llm_dry_run_fills_budget_offline():
+    # Dry-run uses fixed offline proposals: no Anthropic call, no API key, so this
+    # also proves the genuine agent code path runs without network access.
+    standard = [
+        _StubFit(SchemePair("ridge", "pls"), 0.012),
+        _StubFit(SchemePair("equal", "equal"), 0.000),
+        _StubFit(SchemePair("pls", "ridge"), 0.004),
+    ]
+
+    def evaluator(candidate: SchemePair) -> _StubFit:
+        # Deterministic, candidate-dependent score; never raises.
+        score = (hash(candidate.key) % 1000) / 1e6
+        return _StubFit(candidate, score)
+
+    results, ledger = agent_candidates_llm(
+        standard, evaluator, seed=0, model="offline", dry_run=True
+    )
+
+    # Contract parity with _agent_candidates: budget filled, unique candidates.
+    assert len(results) == CANDIDATE_BUDGET
+    keys = [r.triplet.key for r in results]
+    assert len(set(keys)) == CANDIDATE_BUDGET
+    assert all(r.triplet.as_dict()["trade"] == "level1" for r in results)
+
+    # Ledger is well-formed and attributes proposals to the agent with a rationale.
+    assert ledger and all(row["method"] == "agent" for row in ledger)
+    evaluated = [row for row in ledger if row["validation_status"] == "evaluated"]
+    assert len(evaluated) == CANDIDATE_BUDGET
+    assert all(row["reason_proposed"] for row in evaluated)
+
+
+def test_agent_candidates_llm_requires_standard_results():
+    with pytest.raises(RuntimeError):
+        agent_candidates_llm([], lambda c: None, dry_run=True)
+
+
+def test_agent_candidates_llm_fails_loudly_when_api_yields_no_proposals(monkeypatch):
+    # A real (non-dry-run) LLM run whose responses are empty/unparseable must NOT
+    # silently fall back to a deterministic family-product slate labelled "agent".
+    # It must raise, so a rerun cannot misreport heuristic results as agentic.
+    import src.agents.hypothesis_agent as hypothesis_agent
+
+    monkeypatch.setattr(
+        hypothesis_agent, "call_hypothesis_agent", lambda *args, **kwargs: "sorry, no JSON here"
+    )
+    standard = [_StubFit(SchemePair("ridge", "pls"), 0.01)]
+    with pytest.raises(RuntimeError, match="zero usable LLM proposals"):
+        agent_candidates_llm(
+            standard, lambda c: _StubFit(c, 0.0), seed=0, model="x", dry_run=False
+        )

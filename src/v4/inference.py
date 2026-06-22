@@ -140,7 +140,16 @@ def diebold_mariano_pairwise(predictions: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def model_confidence_set(predictions: pd.DataFrame) -> pd.DataFrame:
+def one_se_loss_band(predictions: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive one-standard-error pooled-loss band per (bucket, target).
+
+    This is NOT the Hansen-Lunde-Nason (2011) Model Confidence Set: it does not
+    run the iterative elimination, the range/semi-quadratic statistic, or the
+    bootstrap distribution of the max-t. It simply flags candidates whose mean
+    pooled loss lies within one pooled standard error of the best candidate, as a
+    descriptive summary of how tightly the candidates cluster. It carries no MCS
+    coverage guarantee and is reported as such.
+    """
     rows = []
     for (bucket, target), group in predictions.groupby(["bucket_size", "target"]):
         losses = group.assign(candidate=group["method"] + "|" + group["triplet"])
@@ -158,7 +167,8 @@ def model_confidence_set(predictions: pd.DataFrame) -> pd.DataFrame:
                 "method": method,
                 "triplet": triplet,
                 "mean_loss": float(mean_loss),
-                "included": bool(mean_loss <= threshold),
+                "within_one_se_band": bool(mean_loss <= threshold),
+                "method_note": "descriptive one-SE pooled-loss band; not the Hansen-Lunde-Nason MCS",
             })
     return pd.DataFrame(rows)
 

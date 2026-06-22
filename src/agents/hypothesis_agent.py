@@ -99,15 +99,24 @@ def build_hypothesis_prompt(
     return "\n".join(parts)
 
 
-def call_hypothesis_agent(prompt: str, model: str = "claude-sonnet-4-6") -> str:
-    """Call the Anthropic API. Returns raw response text."""
+def call_hypothesis_agent(
+    prompt: str,
+    model: str = "claude-sonnet-4-6",
+    system: str | None = None,
+) -> str:
+    """Call the Anthropic API. Returns raw response text.
+
+    ``system`` overrides the default free-form ``SYSTEM_PROMPT`` so callers (e.g.
+    the v4 family-selection agent in ``src/v4/agent_search.py``) can supply their
+    own instructions without duplicating the Anthropic client plumbing.
+    """
     import anthropic
 
     client = anthropic.Anthropic()
     message = client.messages.create(
         model=model,
         max_tokens=2048,
-        system=SYSTEM_PROMPT,
+        system=system if system is not None else SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
     )
     return message.content[0].text
