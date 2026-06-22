@@ -7,7 +7,7 @@
 # h_rt bumped from 1h: the genuine LLM agent (--agent-mode llm) adds Anthropic
 # API round-trips per (bucket,target) cell, and a broadened universe is more
 # compute. Raise h_data/h_rt further if running the full 14-name universe.
-#$ -l h_data=16G,h_rt=2:00:00
+#$ -l h_data=64G,h_rt=12:00:00
 #$ -pe shared 4
 #$ -M arose@ucla.edu
 #$ -m bea
@@ -31,7 +31,7 @@ if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
 fi
 
 . /u/local/Modules/default/init/modules.sh
-module load python/3.11.9
+module load python/3.9.6
 
 if [ ! -d "venv" ]; then
     echo "Creating virtual environment..."
@@ -41,7 +41,7 @@ source venv/bin/activate
 
 pip install --quiet --upgrade pip
 # anthropic is required for --agent-mode llm (imported lazily by the agent path).
-pip install --quiet numpy pandas scikit-learn scipy matplotlib py7zr anthropic
+pip install --quiet "numpy<2" "pandas<2.1" scikit-learn scipy matplotlib py7zr anthropic
 
 export OMP_NUM_THREADS=4
 export MKL_NUM_THREADS=4
