@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # main.py
 from pipeline.runner import run_pipeline
 from plotting.plot_quantile_bars import generate_quantile_report

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # plotting/plot_quantile_bars.py
 """
 Quantile Report PDF Generator

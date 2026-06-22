@@ -5,6 +5,8 @@ Generates PDF/PNG figures for: R² heatmaps, weight profiles, PnL curves,
 stratification breakdowns, agentic vs ablation comparisons, cross-impact,
 and weight stability.
 """
+from __future__ import annotations
+
 
 from pathlib import Path
 

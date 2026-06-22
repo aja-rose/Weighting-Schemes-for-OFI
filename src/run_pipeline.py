@@ -15,6 +15,8 @@ Usage:
     python3 -m src.run_pipeline
     python3 -m src.run_pipeline --data-dir /path/to/LOBSTER --skip-ablation
 """
+from __future__ import annotations
+
 
 import argparse
 import json

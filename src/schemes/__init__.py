@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from .base import WeightingScheme, SCHEME_REGISTRY
 from .tier0 import EqualWeight, PCAIntegrated
 from .tier1 import PowerLawDecay, ExponentialDecay, VolumeProportional, QueueProportional

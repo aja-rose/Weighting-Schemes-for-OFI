@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # pipeline/runner.py — consume daily feature PKLs -> produce stats/summary/outliers (all PKL)
 # All user-facing config now lives in main.py and is passed in as a dict to run_pipeline(cfg).
 # Supports three separate input directories for signals, targets, and bet-sizes
