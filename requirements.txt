@@ -1,0 +1,4 @@
+lobster-reconstructor
+numpy
+pandas
+py7zr

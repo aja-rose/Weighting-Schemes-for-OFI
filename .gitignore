@@ -1,0 +1,29 @@
+# Claude Code
+.claude/
+
+# Raw data
+LOBSTER_Data/
+
+# Caches
+results/reconstructed_cache/
+results/v4/cache/
+results/v4_hoffman2/cache/
+.mplconfig/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Large binary files
+*.pkl
+results/*/locked_test_predictions.csv
+results/*/pnl_contributions.csv
+archive/sample_data/LOBSTER_Sample/
+*.7z
+
+# Temp / OS
+tmp/
+.DS_Store
+.Rhistory
+
+# Archive npz caches
+archive/old_results/v4_sample_results/cache/*.npz
