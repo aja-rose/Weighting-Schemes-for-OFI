@@ -1,0 +1,757 @@
+{
+  "created_utc": "2026-06-21T23:51:08.796229+00:00",
+  "frozen_utc": "2026-06-21T23:43:36.020047+00:00",
+  "seed": 20260612,
+  "data_dirs": {
+    "LGIH": "LOBSTER_Data",
+    "ICFI": "LOBSTER_Data"
+  },
+  "split_policy": "strict_calendar_target_date",
+  "split_basis": "target_date",
+  "split_ratios": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "train_end": "2024-05-23",
+  "val_end": "2025-03-14",
+  "split_dates": {
+    "1min": {
+      "test": {
+        "start": "2025-03-17",
+        "end": "2025-12-31",
+        "feature_start": "2025-03-17",
+        "feature_end": "2025-12-31",
+        "stock_days": 132914
+      },
+      "train": {
+        "start": "2022-01-03",
+        "end": "2024-05-23",
+        "feature_start": "2022-01-03",
+        "feature_end": "2024-05-23",
+        "stock_days": 413051
+      },
+      "val": {
+        "start": "2024-05-24",
+        "end": "2025-03-14",
+        "feature_start": "2024-05-24",
+        "feature_end": "2025-03-14",
+        "stock_days": 142890
+      }
+    },
+    "5min": {
+      "test": {
+        "start": "2025-03-17",
+        "end": "2025-12-31",
+        "feature_start": "2025-03-14",
+        "feature_end": "2025-12-30",
+        "stock_days": 372
+      },
+      "train": {
+        "start": "2022-01-04",
+        "end": "2024-05-23",
+        "feature_start": "2022-01-03",
+        "feature_end": "2024-05-22",
+        "stock_days": 1188
+      },
+      "val": {
+        "start": "2024-05-24",
+        "end": "2025-03-14",
+        "feature_start": "2024-05-23",
+        "feature_end": "2025-03-13",
+        "stock_days": 396
+      }
+    },
+    "30min": {
+      "test": {
+        "start": "2025-03-17",
+        "end": "2025-12-31",
+        "feature_start": "2025-03-14",
+        "feature_end": "2025-12-30",
+        "stock_days": 372
+      },
+      "train": {
+        "start": "2022-01-04",
+        "end": "2024-05-23",
+        "feature_start": "2022-01-03",
+        "feature_end": "2024-05-22",
+        "stock_days": 1188
+      },
+      "val": {
+        "start": "2024-05-24",
+        "end": "2025-03-14",
+        "feature_start": "2024-05-23",
+        "feature_end": "2025-03-13",
+        "stock_days": 396
+      }
+    },
+    "1d": {
+      "test": {
+        "start": "2025-03-17",
+        "end": "2025-12-31",
+        "feature_start": "2025-03-14",
+        "feature_end": "2025-12-30",
+        "stock_days": 372
+      },
+      "train": {
+        "start": "2022-01-04",
+        "end": "2024-05-23",
+        "feature_start": "2022-01-03",
+        "feature_end": "2024-05-22",
+        "stock_days": 1188
+      },
+      "val": {
+        "start": "2024-05-24",
+        "end": "2025-03-14",
+        "feature_start": "2024-05-23",
+        "feature_end": "2025-03-13",
+        "stock_days": 396
+      }
+    }
+  },
+  "targets": [
+    "ret_fwd_60s",
+    "ret_fwd_5m",
+    "ret_fwd_10m",
+    "ret_same_60s",
+    "clop",
+    "tm_opcl",
+    "clcl"
+  ],
+  "target_groups": {
+    "short_horizon": [
+      "ret_fwd_60s",
+      "ret_fwd_5m",
+      "ret_fwd_10m",
+      "ret_same_60s"
+    ],
+    "daily": [
+      "clop",
+      "tm_opcl",
+      "clcl"
+    ]
+  },
+  "primary_target": "ret_fwd_60s",
+  "positive_control_target": "ret_same_60s",
+  "bucket_sizes": [
+    "1min",
+    "5min",
+    "30min",
+    "1d"
+  ],
+  "candidate_budgets": {
+    "standard": 10,
+    "agent": 10,
+    "grid": 10,
+    "random": 10
+  },
+  "inference_settings": {
+    "bootstrap_blocks": "ticker,target_date stock-day blocks",
+    "bootstrap_replications": 200,
+    "diebold_mariano": "post-freeze pairwise pooled loss differences",
+    "model_confidence_set": "post-freeze by bucket_size,target",
+    "fdr": "Benjamini-Hochberg within target family"
+  },
+  "execution_model": "marketable_full_entry_exit_spread",
+  "fill_assumption": "immediate full fill",
+  "queue_assumption": "not modeled",
+  "trade_depth_scope": "trade weights fixed to visible level 1; cancel and submit depths are weighted",
+  "short_horizon_sample_policy": "1min short-horizon targets use a common row intersection based on the longest configured forward horizon, currently ret_fwd_10m",
+  "universe_limitation": "asset universe was not broadened in this implementation",
+  "cost_grid": {
+    "spread_multipliers": [
+      0.0,
+      0.5,
+      1.0,
+      1.5
+    ],
+    "fees": [
+      0.0,
+      0.003,
+      0.006
+    ],
+    "slippages": [
+      0.0,
+      0.0025,
+      0.005,
+      0.01
+    ]
+  },
+  "thresholds": [
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_60s",
+      "method": "standard",
+      "triplet": "trade_l1|exponential|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_60s",
+      "method": "agent",
+      "triplet": "trade_l1|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_60s",
+      "method": "grid",
+      "triplet": "trade_l1|exponential|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_60s",
+      "method": "random",
+      "triplet": "trade_l1|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_5m",
+      "method": "standard",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_5m",
+      "method": "agent",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_5m",
+      "method": "grid",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_5m",
+      "method": "random",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_10m",
+      "method": "standard",
+      "triplet": "trade_l1|pls|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_10m",
+      "method": "agent",
+      "triplet": "trade_l1|equal|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_10m",
+      "method": "grid",
+      "triplet": "trade_l1|pls|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_fwd_10m",
+      "method": "random",
+      "triplet": "trade_l1|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_same_60s",
+      "method": "standard",
+      "triplet": "trade_l1|exponential|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_same_60s",
+      "method": "agent",
+      "triplet": "trade_l1|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_same_60s",
+      "method": "grid",
+      "triplet": "trade_l1|exponential|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "1min",
+      "target": "ret_same_60s",
+      "method": "random",
+      "triplet": "trade_l1|pls|exponential",
+      "long_threshold": Infinity,
+      "short_threshold": -Infinity,
+      "validation_net_pnl": 0.0
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.0072233381912337295,
+      "short_threshold": -0.0027798710837269275,
+      "validation_net_pnl": 128.2283161477261
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "trade_l1|ridge|pls",
+      "long_threshold": 0.007236272738852053,
+      "short_threshold": -0.002834937177636734,
+      "validation_net_pnl": 132.57649186669116
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.0072233381912337295,
+      "short_threshold": -0.0027798710837269275,
+      "validation_net_pnl": 128.2283161477261
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clop",
+      "method": "random",
+      "triplet": "trade_l1|exponential|pls",
+      "long_threshold": 0.010854272077910445,
+      "short_threshold": -0.0034676730758845253,
+      "validation_net_pnl": 108.06250919652801
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": 0.00610151457859448,
+      "short_threshold": -0.004224028278091256,
+      "validation_net_pnl": 211.75687366489487
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "trade_l1|exponential|pls",
+      "long_threshold": 0.0014235088095529778,
+      "short_threshold": -0.0055995381347688404,
+      "validation_net_pnl": 206.04898610456894
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": 0.00610151457859448,
+      "short_threshold": -0.004224028278091256,
+      "validation_net_pnl": 211.75687366489487
+    },
+    {
+      "bucket_size": "5min",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": 0.00610151457859448,
+      "short_threshold": -0.004224028278091256,
+      "validation_net_pnl": 211.75687366489487
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.002158413515887134,
+      "validation_net_pnl": 22.2867534933052
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "trade_l1|exponential|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0021456082073488714,
+      "validation_net_pnl": 23.12321272225612
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.002158413515887134,
+      "validation_net_pnl": 22.2867534933052
+    },
+    {
+      "bucket_size": "5min",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.002158413515887134,
+      "validation_net_pnl": 22.2867534933052
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.007171349074180548,
+      "short_threshold": -0.0024607131115414347,
+      "validation_net_pnl": 107.11484986040341
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "trade_l1|ridge|pls",
+      "long_threshold": 0.007145085926210363,
+      "short_threshold": -0.0025266361283465726,
+      "validation_net_pnl": 102.17554864274365
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.007171349074180548,
+      "short_threshold": -0.0024607131115414347,
+      "validation_net_pnl": 107.11484986040341
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clop",
+      "method": "random",
+      "triplet": "trade_l1|ridge|exponential",
+      "long_threshold": 0.007171824839692804,
+      "short_threshold": -0.0023790022448180576,
+      "validation_net_pnl": 107.11484986040341
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": 0.003118022607738461,
+      "short_threshold": -0.004340624766766872,
+      "validation_net_pnl": 191.18807773572382
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "trade_l1|exponential|pls",
+      "long_threshold": 0.0018619717639757278,
+      "short_threshold": -0.005639009157667992,
+      "validation_net_pnl": 194.17418044946882
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": 0.003118022607738461,
+      "short_threshold": -0.004340624766766872,
+      "validation_net_pnl": 191.18807773572382
+    },
+    {
+      "bucket_size": "30min",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "trade_l1|pca|equal",
+      "long_threshold": 0.005163188001040015,
+      "short_threshold": -0.004253429677212379,
+      "validation_net_pnl": 181.0511186586238
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "trade_l1|exponential|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0022299349041816933,
+      "validation_net_pnl": 18.23991025603933
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "trade_l1|equal|equal",
+      "long_threshold": Infinity,
+      "short_threshold": -0.001717181939419844,
+      "validation_net_pnl": 24.769141699398688
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.002113023779928749,
+      "validation_net_pnl": 22.549344952720794
+    },
+    {
+      "bucket_size": "30min",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "trade_l1|exponential|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.001362884890932438,
+      "validation_net_pnl": 19.680323867083963
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "standard",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.006957494786904075,
+      "short_threshold": -0.0021247903690292643,
+      "validation_net_pnl": 141.69739747154304
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "agent",
+      "triplet": "trade_l1|ridge|pls",
+      "long_threshold": 0.006956352285526885,
+      "short_threshold": -0.00220298345210545,
+      "validation_net_pnl": 134.82828807966632
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "grid",
+      "triplet": "trade_l1|ridge|pca",
+      "long_threshold": 0.006957494786904075,
+      "short_threshold": -0.0021247903690292643,
+      "validation_net_pnl": 141.69739747154304
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clop",
+      "method": "random",
+      "triplet": "trade_l1|ridge|equal",
+      "long_threshold": 0.0069790232423225665,
+      "short_threshold": -0.00211600501323658,
+      "validation_net_pnl": 141.69739747154304
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "standard",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": 0.004226265037872196,
+      "short_threshold": -5.531405862001064e-05,
+      "validation_net_pnl": 208.32507697818534
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "agent",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": 0.004226265037872196,
+      "short_threshold": -5.531405862001064e-05,
+      "validation_net_pnl": 208.32507697818534
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "grid",
+      "triplet": "trade_l1|ridge|ridge",
+      "long_threshold": 0.004226265037872196,
+      "short_threshold": -5.531405862001064e-05,
+      "validation_net_pnl": 208.32507697818534
+    },
+    {
+      "bucket_size": "1d",
+      "target": "tm_opcl",
+      "method": "random",
+      "triplet": "trade_l1|ridge|pls",
+      "long_threshold": 0.0012943541696727,
+      "short_threshold": -0.0037558193011074997,
+      "validation_net_pnl": 230.5211632462437
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "standard",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0012503481433415722,
+      "validation_net_pnl": 19.653422836426838
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "agent",
+      "triplet": "trade_l1|pls|pls",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0016856151826699767,
+      "validation_net_pnl": 19.80618110372167
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "grid",
+      "triplet": "trade_l1|pca|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0012503481433415722,
+      "validation_net_pnl": 19.653422836426838
+    },
+    {
+      "bucket_size": "1d",
+      "target": "clcl",
+      "method": "random",
+      "triplet": "trade_l1|exponential|pca",
+      "long_threshold": Infinity,
+      "short_threshold": -0.0014576953873016046,
+      "validation_net_pnl": 28.052582502981647
+    }
+  ],
+  "test_access": {
+    "1min": [
+      {
+        "timestamp_utc": "2026-06-21T23:43:36.020363+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "1min:ret_fwd_10m:agent:trade_l1|equal|exponential",
+          "1min:ret_fwd_10m:grid:trade_l1|pls|pls",
+          "1min:ret_fwd_10m:random:trade_l1|pls|exponential",
+          "1min:ret_fwd_10m:standard:trade_l1|pls|pls",
+          "1min:ret_fwd_5m:agent:trade_l1|ridge|ridge",
+          "1min:ret_fwd_5m:grid:trade_l1|ridge|ridge",
+          "1min:ret_fwd_5m:random:trade_l1|ridge|ridge",
+          "1min:ret_fwd_5m:standard:trade_l1|ridge|ridge",
+          "1min:ret_fwd_60s:agent:trade_l1|pls|exponential",
+          "1min:ret_fwd_60s:grid:trade_l1|exponential|exponential",
+          "1min:ret_fwd_60s:random:trade_l1|pls|exponential",
+          "1min:ret_fwd_60s:standard:trade_l1|exponential|exponential",
+          "1min:ret_same_60s:agent:trade_l1|pls|exponential",
+          "1min:ret_same_60s:grid:trade_l1|exponential|exponential",
+          "1min:ret_same_60s:random:trade_l1|pls|exponential",
+          "1min:ret_same_60s:standard:trade_l1|exponential|exponential"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-21T23:43:36.206790+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ],
+    "5min": [
+      {
+        "timestamp_utc": "2026-06-21T23:43:36.020384+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "5min:clcl:agent:trade_l1|exponential|pca",
+          "5min:clcl:grid:trade_l1|pca|pca",
+          "5min:clcl:random:trade_l1|pca|pca",
+          "5min:clcl:standard:trade_l1|pca|pca",
+          "5min:clop:agent:trade_l1|ridge|pls",
+          "5min:clop:grid:trade_l1|ridge|pca",
+          "5min:clop:random:trade_l1|exponential|pls",
+          "5min:clop:standard:trade_l1|ridge|pca",
+          "5min:tm_opcl:agent:trade_l1|exponential|pls",
+          "5min:tm_opcl:grid:trade_l1|equal|equal",
+          "5min:tm_opcl:random:trade_l1|equal|equal",
+          "5min:tm_opcl:standard:trade_l1|equal|equal"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-21T23:44:43.305135+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ],
+    "30min": [
+      {
+        "timestamp_utc": "2026-06-21T23:43:36.020389+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "30min:clcl:agent:trade_l1|equal|equal",
+          "30min:clcl:grid:trade_l1|pca|pca",
+          "30min:clcl:random:trade_l1|exponential|pca",
+          "30min:clcl:standard:trade_l1|exponential|equal",
+          "30min:clop:agent:trade_l1|ridge|pls",
+          "30min:clop:grid:trade_l1|ridge|pca",
+          "30min:clop:random:trade_l1|ridge|exponential",
+          "30min:clop:standard:trade_l1|ridge|pca",
+          "30min:tm_opcl:agent:trade_l1|exponential|pls",
+          "30min:tm_opcl:grid:trade_l1|equal|equal",
+          "30min:tm_opcl:random:trade_l1|pca|equal",
+          "30min:tm_opcl:standard:trade_l1|equal|equal"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-21T23:45:02.097123+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ],
+    "1d": [
+      {
+        "timestamp_utc": "2026-06-21T23:43:36.020394+00:00",
+        "event": "freeze",
+        "frozen_ids": [
+          "1d:clcl:agent:trade_l1|pls|pls",
+          "1d:clcl:grid:trade_l1|pca|pca",
+          "1d:clcl:random:trade_l1|exponential|pca",
+          "1d:clcl:standard:trade_l1|pca|pca",
+          "1d:clop:agent:trade_l1|ridge|pls",
+          "1d:clop:grid:trade_l1|ridge|pca",
+          "1d:clop:random:trade_l1|ridge|equal",
+          "1d:clop:standard:trade_l1|ridge|pca",
+          "1d:tm_opcl:agent:trade_l1|ridge|ridge",
+          "1d:tm_opcl:grid:trade_l1|ridge|ridge",
+          "1d:tm_opcl:random:trade_l1|ridge|pls",
+          "1d:tm_opcl:standard:trade_l1|ridge|ridge"
+        ]
+      },
+      {
+        "timestamp_utc": "2026-06-21T23:45:20.500488+00:00",
+        "event": "test_access",
+        "purpose": "single locked evaluation of frozen winners"
+      }
+    ]
+  },
+  "test_policy": "All candidates and asymmetric thresholds were selected on validation. Only frozen winners were evaluated once on test. Inference is post-freeze only."
+}
