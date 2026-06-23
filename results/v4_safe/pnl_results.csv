@@ -1,0 +1,37 @@
+bucket_size,target,method,triplet,gross_pnl,notional,gross_bps,net_bps,spread_cost,fee_cost,slippage_cost,total_cost,net_pnl,gross_sharpe,net_sharpe,trade_count,turnover,position_change_count,hit_rate,holding_period_label,breakeven_spread_multiplier,breakeven_all_in_cost_per_share
+1d,clop,standard,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+1d,clop,agent,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+1d,clop,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+1d,clop,random,trade_l1|equal|pca,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+1d,tm_opcl,standard,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+1d,tm_opcl,agent,trade_l1|exponential|pls,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+1d,tm_opcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+1d,tm_opcl,random,trade_l1|pca|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+1d,clcl,standard,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+1d,clcl,agent,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+1d,clcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+1d,clcl,random,trade_l1|exponential|pca,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+5min,clop,standard,trade_l1|pls|pls,251.09999999999974,44807.69,56.03948786469459,-18.641806710901683,332.9556296142,1.6740000000000002,0.0,334.62962961420004,-83.52962961420023,2.4651414661446465,-0.8090189553273128,279,279.0,279.0,0.6559139784946236,close to next open,0.7491268439852267,0.899999999999999
+5min,clop,agent,trade_l1|equal|exponential,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+5min,clop,grid,trade_l1|pls|pls,251.09999999999974,44807.69,56.03948786469459,-18.641806710901683,332.9556296142,1.6740000000000002,0.0,334.62962961420004,-83.52962961420023,2.4651414661446465,-0.8090189553273128,279,279.0,279.0,0.6559139784946236,close to next open,0.7491268439852267,0.899999999999999
+5min,clop,random,trade_l1|exponential|pls,247.1699999999997,45139.134999999995,54.75736298447007,-20.20259308585561,336.68275766525,1.6800000000000002,0.0,338.36275766525,-91.1927576652503,2.429446882270665,-0.8836162584764058,280,280.0,280.0,0.6571428571428571,close to next open,0.7291433683814614,0.8827499999999989
+5min,tm_opcl,standard,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+5min,tm_opcl,agent,trade_l1|exponential|pls,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+5min,tm_opcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+5min,tm_opcl,random,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+5min,clcl,standard,trade_l1|exponential|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+5min,clcl,agent,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+5min,clcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+5min,clcl,random,trade_l1|exponential|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+30min,clop,standard,trade_l1|pls|pls,276.2099999999997,45087.535,61.26083406422632,-14.49678537986171,339.9104318202,1.6620000000000001,0.0,341.5724318202,-65.36243182020031,2.721468120279344,-0.6373738231081717,277,277.0,277.0,0.6606498194945848,close to next open,0.8077068965780533,0.9971480144404321
+30min,clop,agent,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+30min,clop,grid,trade_l1|pls|pls,276.2099999999997,45087.535,61.26083406422632,-14.49678537986171,339.9104318202,1.6620000000000001,0.0,341.5724318202,-65.36243182020031,2.721468120279344,-0.6373738231081717,277,277.0,277.0,0.6606498194945848,close to next open,0.8077068965780533,0.9971480144404321
+30min,clop,random,trade_l1|pca|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next open,inf,0.0
+30min,tm_opcl,standard,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+30min,tm_opcl,agent,trade_l1|exponential|pls,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+30min,tm_opcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+30min,tm_opcl,random,trade_l1|pca|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,next open to next close,inf,0.0
+30min,clcl,standard,trade_l1|exponential|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+30min,clcl,agent,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+30min,clcl,grid,trade_l1|equal|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
+30min,clcl,random,trade_l1|pca|equal,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,close to next close,inf,0.0
