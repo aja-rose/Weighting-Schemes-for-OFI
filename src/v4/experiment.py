@@ -76,6 +76,9 @@ class V4Config:
     agent_mode: str = "heuristic"
     agent_model: str = "claude-sonnet-4-6"
     agent_dry_run: bool = False
+    buckets: tuple[str, ...] | None = None
+    skip_contemp: bool = False
+    bootstrap_reps: int = 200
 
 
 @dataclass
@@ -317,12 +320,17 @@ def _evaluate_budget(
     return results, ledger
 
 
-def _targets_for_panel(panel: DailyPanel) -> tuple[str, ...]:
+def _targets_for_panel(
+    panel: DailyPanel, skip_contemp: bool = False,
+) -> tuple[str, ...]:
     if panel.bucket_size in INTRADAY_TARGET_BUCKETS:
         spec = INTRADAY_TARGET_SPECS[panel.bucket_size]
-        names = (spec["contemp"], *spec["forward"].keys())
+        if skip_contemp:
+            names = tuple(spec["forward"].keys())
+        else:
+            names = (spec["contemp"], *spec["forward"].keys())
         return tuple(name for name in names if name in panel.frame.columns)
-    daily = DAILY_TARGETS + DAILY_CONTEMP_TARGETS
+    daily = DAILY_TARGETS + (() if skip_contemp else DAILY_CONTEMP_TARGETS)
     return tuple(target for target in daily if target in panel.frame.columns)
 
 
@@ -373,8 +381,14 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
     output = Path(config.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     panels = build_or_load_panels(
-        config.data_dirs, config.cache_dir, config.rebuild_cache, verbose
+        config.data_dirs, config.cache_dir, config.rebuild_cache, verbose,
+        only_buckets=config.buckets,
     )
+    if not panels:
+        raise ValueError(
+            f"No panels matched --buckets {config.buckets}; "
+            f"available: {list(BUCKETS)}"
+        )
     validation_rows = []
     test_rows = []
     weights_rows = []
@@ -393,7 +407,7 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
     for bucket, panel in panels.items():
         train = panel.subset("train")
         validation = panel.subset("val")
-        for target_index, target in enumerate(_targets_for_panel(panel)):
+        for target_index, target in enumerate(_targets_for_panel(panel, config.skip_contemp)):
             seed = config.seed + 100 * list(BUCKETS).index(bucket) + target_index
             evaluator = lambda triplet, s=seed: evaluate_candidate(
                 "", triplet, train, validation, target, s
@@ -540,7 +554,7 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
     for bucket, panel in panels.items():
         train = panel.subset("train")
         test = vaults[bucket].open_test("single locked evaluation of frozen winners")
-        for target in _targets_for_panel(panel):
+        for target in _targets_for_panel(panel, config.skip_contemp):
             for method in ("standard", "agent", "grid", "random"):
                 winner = frozen[(bucket, target, method)]
                 test_metrics, predictions, model_scores, benchmark = _test_candidate(
@@ -621,10 +635,10 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
     locked_predictions = pd.DataFrame(locked_prediction_rows)
     pnl_contributions_table = pd.DataFrame(pnl_contribution_rows)
     bootstrap_r2 = block_bootstrap_oos_r2(
-        locked_predictions, seed=config.seed
+        locked_predictions, seed=config.seed, n_boot=config.bootstrap_reps,
     ) if not locked_predictions.empty else pd.DataFrame()
     bootstrap_differences = block_bootstrap_metric_difference(
-        locked_predictions, seed=config.seed + 1
+        locked_predictions, seed=config.seed + 1, n_boot=config.bootstrap_reps,
     ) if not locked_predictions.empty else pd.DataFrame()
     dm_table = diebold_mariano_pairwise(
         locked_predictions
@@ -633,7 +647,7 @@ def run_experiment(config: V4Config, verbose: bool = True) -> dict[str, pd.DataF
         locked_predictions
     ) if not locked_predictions.empty else pd.DataFrame()
     bootstrap_pnl = block_bootstrap_pnl(
-        pnl_contributions_table, seed=config.seed + 2
+        pnl_contributions_table, seed=config.seed + 2, n_boot=config.bootstrap_reps,
     ) if not pnl_contributions_table.empty else pd.DataFrame()
     fdr_table = multiple_testing_fdr(dm_table) if not dm_table.empty else pd.DataFrame()
 
@@ -1088,6 +1102,9 @@ def _default_config(args) -> V4Config:
         agent_mode=args.agent_mode,
         agent_model=args.agent_model,
         agent_dry_run=args.agent_dry_run,
+        buckets=tuple(args.buckets) if args.buckets else None,
+        skip_contemp=args.skip_contemp,
+        bootstrap_reps=args.bootstrap_reps,
     )
 
 
@@ -1129,6 +1146,25 @@ def main() -> None:
         "--agent-dry-run",
         action="store_true",
         help="With --agent-mode llm, use fixed offline proposals (no API call).",
+    )
+    parser.add_argument(
+        "--buckets",
+        nargs="+",
+        default=None,
+        help="Run only these bucket sizes (default: all). "
+        "Choices: 1min 5min 30min 1d 5min_intraday 30min_intraday",
+    )
+    parser.add_argument(
+        "--skip-contemp",
+        action="store_true",
+        help="Drop contemporaneous targets (opcl_same, ret_same_*) — "
+        "they are descriptive, not tradeable.",
+    )
+    parser.add_argument(
+        "--bootstrap-reps",
+        type=int,
+        default=200,
+        help="Number of bootstrap replications (default 200).",
     )
     args = parser.parse_args()
     run_experiment(_default_config(args))

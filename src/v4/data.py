@@ -61,6 +61,7 @@ def build_or_load_panels(
     cache_dir: str | Path,
     rebuild: bool = False,
     verbose: bool = True,
+    only_buckets: tuple[str, ...] | None = None,
 ) -> dict[str, DailyPanel]:
     cache_path = Path(cache_dir)
     cache_path.mkdir(parents=True, exist_ok=True)
@@ -73,7 +74,12 @@ def build_or_load_panels(
         and all(path.exists() for path in panel_files.values())
         and raw_audit_file.exists()
     ):
-        return {bucket: load_panel(path) for bucket, path in panel_files.items()}
+        load_buckets = only_buckets if only_buckets is not None else BUCKETS
+        return {
+            bucket: load_panel(panel_files[bucket])
+            for bucket in load_buckets
+            if bucket in panel_files
+        }
     if verbose and not rebuild and all(path.exists() for path in panel_files.values()):
         print("Ignoring stale V4 cache; rebuilding with strict calendar split")
 
